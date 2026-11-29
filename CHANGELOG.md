@@ -33,3 +33,8 @@
 ## 0.1.0
 
 Primera versión: biblioteca, búsqueda con Open Library, entradas privadas o públicas, perfil público, exportación y modo demo.
+
+## 0.2.1
+
+- `schema.sql` concede ahora los permisos de la API de forma explícita (Supabase ya no expone las tablas nuevas automáticamente). Instalación repetible en proyectos nuevos y antiguos.
+- La app acepta la clave pública nueva (`VITE_SUPABASE_PUBLISHABLE_KEY`, `sb_publishable_…`) y la antigua (`VITE_SUPABASE_ANON_KEY`).

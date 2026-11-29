@@ -1,5 +1,5 @@
 # Uso:  docker compose up -d --build   →  http://localhost:8080
-# Lee VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY de un archivo .env en esta carpeta.
+# Lee VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY de un archivo .env en esta carpeta.
 # Sin esas variables, la app se despliega en modo demo (datos en el navegador).
 services:
   web:
@@ -7,7 +7,7 @@ services:
       context: .
       args:
         VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-}
-        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:-}
+        VITE_SUPABASE_PUBLISHABLE_KEY: ${VITE_SUPABASE_PUBLISHABLE_KEY:-}
     ports:
       - "8080:80"
     restart: unless-stopped
