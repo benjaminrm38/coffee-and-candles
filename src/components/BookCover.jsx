@@ -20,7 +20,12 @@ export default function BookCover({ book, size = 'md' }) {
   return (
     <div className={`cover cover--${size}`} style={showImage ? undefined : { background: bg, color: fg }}>
       {showImage ? (
-        <img src={book.coverUrl} alt={`Portada de ${book.title}`} loading="lazy" onError={() => setFailed(true)} />
+        <img
+          src={book.coverUrl}
+          alt={`Portada de ${book.title}`}
+          loading="lazy"
+          onError={() => setFailed(true)}
+        />
       ) : (
         <div className="cover__text">
           {book.authors?.[0] && <span className="cover__author">{book.authors[0]}</span>}

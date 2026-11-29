@@ -54,7 +54,9 @@ export default function ProfilePage() {
 
   // Agrupamos las entradas públicas por libro para que el perfil se lea como una estantería comentada.
   const byBook = entries.reduce((acc, e) => {
-    ;(acc[e.bookId ?? e.bookTitle] ??= { title: e.bookTitle, authors: e.bookAuthors, items: [] }).items.push(e)
+    ;(acc[e.bookId ?? e.bookTitle] ??= { title: e.bookTitle, authors: e.bookAuthors, items: [] }).items.push(
+      e,
+    )
     return acc
   }, {})
   const isMine = me?.username === profile.username

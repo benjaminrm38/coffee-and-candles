@@ -1,19 +1,29 @@
 // Almacén en Supabase (Postgres + Auth). Misma interfaz que localStore.js.
 // La seguridad real la imponen las políticas RLS de supabase/schema.sql, no este código.
 import { supabase } from '../lib/supabase.js'
+import { translateAuthError } from '../lib/authErrors.js'
 import { normalizeGoal } from '../lib/readingStatus.js'
 import { normalizePage, normalizeRating } from '../lib/utils.js'
 
 function check(error) {
   if (!error) return
   if (error.code === '23505') throw new Error('Ese nombre de usuario ya está en uso. Prueba con otro.')
-  if (error.message?.toLowerCase().includes('invalid login')) throw new Error('Correo o contraseña incorrectos.')
-  throw new Error(error.message)
+  throw new Error(translateAuthError(error.message))
 }
 
-const toSession = (session) => (session?.user ? { user: { id: session.user.id, email: session.user.email } } : null)
+const toSession = (session) =>
+  session?.user ? { user: { id: session.user.id, email: session.user.email } } : null
 
-const toProfile = (r) => (r ? { id: r.id, username: r.username, displayName: r.display_name ?? '', bio: r.bio ?? '', readingGoal: r.reading_goal ?? null } : null)
+const toProfile = (r) =>
+  r
+    ? {
+        id: r.id,
+        username: r.username,
+        displayName: r.display_name ?? '',
+        bio: r.bio ?? '',
+        readingGoal: r.reading_goal ?? null,
+      }
+    : null
 
 const toBook = (r) => ({
   id: r.id,
@@ -91,6 +101,16 @@ export const supabaseStore = {
       const { error } = await supabase.auth.signOut()
       check(error)
     },
+    async requestPasswordReset(email) {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/restablecer`,
+      })
+      check(error)
+    },
+    async updatePassword(password) {
+      const { error } = await supabase.auth.updateUser({ password })
+      check(error)
+    },
   },
 
   profiles: {
@@ -100,7 +120,11 @@ export const supabaseStore = {
       return toProfile(data)
     },
     async getByUsername(username) {
-      const { data, error } = await supabase.from('profiles').select('*').eq('username', username).maybeSingle()
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('username', username)
+        .maybeSingle()
       check(error)
       return toProfile(data)
     },

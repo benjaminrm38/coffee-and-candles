@@ -1,4 +1,5 @@
 [COFFEE_AND_CANDLES_README.md](https://github.com/user-attachments/files/35569001/COFFEE_AND_CANDLES_README.md)
+
 # 🕯️ COFFEE & CANDLES
 
 <p align="center">
@@ -30,6 +31,7 @@ Privacy is central to the experience: **entries are private by default** and can
 ## ✦ Features
 
 ### Personal library
+
 - Organise books by reading status: **Want to read**, **Currently reading** and **Read**.
 - Rate books from 1 to 5 stars.
 - Track reading progress with current and total page counts.
@@ -37,6 +39,7 @@ Privacy is central to the experience: **entries are private by default** and can
 - Set an annual reading goal and follow your progress.
 
 ### Reading journal
+
 - Create four kinds of entries for each book:
   - **Notes** — personal thoughts and reflections.
   - **Quotes** — memorable passages, optionally with a page number.
@@ -46,20 +49,25 @@ Privacy is central to the experience: **entries are private by default** and can
 - Keep every entry private or publish it when you choose.
 
 ### Public profile
+
 - Share a public reader profile at `/u/your_username`.
 - Display public entries grouped by book.
 - Keep private notes and reading activity out of the public profile.
 
 ### Book discovery and data
+
 - Search for books and retrieve cover images through the [Open Library API](https://openlibrary.org/developers/api).
 - No Open Library API key is required for the documented integration.
 
 ### Data and account controls
+
+- Password recovery by email, and authentication errors explained in plain Spanish.
 - Export your reading journal in **Markdown** or **JSON**.
 - Delete your account and associated data through the account deletion flow.
 - Use the local demo mode without configuring a remote database.
 
 ### Experience and accessibility
+
 - Dark appearance can follow the operating system or be selected manually.
 - Responsive layouts for desktop and mobile screens.
 - Accessibility checks are included in the project's verification process.
@@ -68,26 +76,26 @@ Privacy is central to the experience: **entries are private by default** and can
 
 > Add or update the images in `docs/img/` to show the latest gothic edition of the interface.
 
-| Landing page | Personal library |
-|:---:|:---:|
+|      Landing page      |     Personal library      |
+| :--------------------: | :-----------------------: |
 | `docs/img/landing.png` | `docs/img/biblioteca.png` |
 
-| Book view on mobile |
-|:---:|
+|    Book view on mobile     |
+| :------------------------: |
 | `docs/img/libro-movil.png` |
 
 ## ✦ Tech stack
 
-| Area | Technology / service |
-|---|---|
-| Frontend | React |
-| Development and build | Vite |
-| Database and authentication | Supabase (optional for local demo mode) |
-| Book search and covers | Open Library API |
-| Automated tests | Vitest and Testing Library |
-| Database integration tests | PostgreSQL with Row Level Security (RLS) |
-| Typography | Google Fonts: Cormorant Garamond, Cinzel and DM Sans |
-| Deployment options | Vercel, Netlify or Docker |
+| Area                        | Technology / service                                 |
+| --------------------------- | ---------------------------------------------------- |
+| Frontend                    | React                                                |
+| Development and build       | Vite                                                 |
+| Database and authentication | Supabase (optional for local demo mode)              |
+| Book search and covers      | Open Library API                                     |
+| Automated tests             | Vitest and Testing Library                           |
+| Database integration tests  | PostgreSQL with Row Level Security (RLS)             |
+| Typography                  | Google Fonts: Cormorant Garamond, Cinzel and DM Sans |
+| Deployment options          | Vercel, Netlify or Docker                            |
 
 ## ✦ Getting started
 
@@ -138,7 +146,7 @@ To use a persistent database and authentication instead of local demo storage:
 
 ```env
 VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
-VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_YOUR_KEY
 ```
 
 6. Restart the development server.
@@ -146,18 +154,23 @@ VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
 
 When the connection is configured correctly, the demo-mode notice should no longer appear.
 
-> **Security note:** Never expose the Supabase `service_role` key in frontend code or commit it to the repository. The public `anon` key is intended for client use; access control must be enforced by the database policies, especially Row Level Security (RLS).
+> **Where to find the keys:** open the **Connect** dialog of your project for the URL, and **Settings → API Keys** for the _publishable_ key. Older projects that only show legacy keys can use the `anon` key in the same variable (or in `VITE_SUPABASE_ANON_KEY`).
+>
+> **Security note:** Never expose the Supabase _secret_ or `service_role` key in frontend code or commit it to the repository. The public _publishable_ (or legacy `anon`) key is intended for client use; access control must be enforced by the database policies, especially Row Level Security (RLS).
 
 ## ✦ Available scripts
 
-| Command | Description |
-|---|---|
-| `npm run dev` | Starts the local development server. |
-| `npm run build` | Creates the production build in `dist/`. |
-| `npm run preview` | Serves the production build locally for review. |
-| `npm test` | Runs the automated test suite. |
-| `npm run test:db` | Runs database integration tests against PostgreSQL and RLS. |
-| `npm run build:demo` | Creates a standalone demo build in `dist-demo/`. |
+| Command              | Description                                                 |
+| -------------------- | ----------------------------------------------------------- |
+| `npm run dev`        | Starts the local development server.                        |
+| `npm run build`      | Creates the production build in `dist/`.                    |
+| `npm run preview`    | Serves the production build locally for review.             |
+| `npm test`           | Runs the automated test suite.                              |
+| `npm run lint`       | Checks the code with ESLint.                                |
+| `npm run format`     | Formats the code with Prettier.                             |
+| `npm run check`      | Runs lint, format check, tests and build in one go.         |
+| `npm run test:db`    | Runs database integration tests against PostgreSQL and RLS. |
+| `npm run build:demo` | Creates a standalone demo build in `dist-demo/`.            |
 
 ## ✦ Project structure
 
@@ -166,6 +179,7 @@ src/
 ├── components/   Reusable interface components
 ├── context/      Authentication, session and profile context
 ├── data/         Local and Supabase data stores
+├── hooks/        Page title and theme hooks
 ├── lib/          Utilities, Open Library integration and exports
 ├── pages/        Application screens and routes
 └── styles/       Global styles and design tokens
@@ -183,7 +197,8 @@ The local and Supabase data layers are designed around a shared interface, allow
 
 The project documentation records the following checks for the documented version:
 
-- 32 automated tests covering utilities, local storage and the interface flow.
+- 46 automated tests covering utilities, local storage, authentication errors, error handling and the interface flows.
+- ESLint and Prettier enforced locally (`npm run check`) and in GitHub Actions.
 - 8 database integration tests against PostgreSQL with RLS.
 - Accessibility checks with axe-core across the documented screens and appearance modes.
 - Nginx configuration tested with a real Nginx instance.
@@ -195,7 +210,7 @@ Run the relevant test commands before submitting changes. Test counts and result
 ### Vercel or Netlify
 
 1. Import the GitHub repository into your hosting provider.
-2. Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` if using Supabase.
+2. Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` if using Supabase.
 3. Deploy the application.
 4. Add the deployed domain to the Supabase authentication redirect settings.
 
@@ -231,8 +246,10 @@ Suggestions, bug reports and improvements are welcome. Before opening a pull req
 
 1. Describe the issue or improvement clearly.
 2. Keep changes focused and consistent with the existing architecture.
-3. Run the relevant tests.
+3. Run `npm run check` (lint, formatting, tests and build).
 4. Update documentation when behaviour, setup or configuration changes.
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the full guide and [`SECURITY.md`](SECURITY.md) for reporting vulnerabilities.
 
 ## ✦ Credits
 

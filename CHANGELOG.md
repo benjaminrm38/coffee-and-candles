@@ -3,6 +3,7 @@
 ## 0.2.0
 
 **Nuevo**
+
 - Editar el texto y la página de una entrada ya guardada.
 - Progreso de lectura: página actual, páginas del libro y barra de progreso.
 - Fechas de inicio y fin que se rellenan solas al cambiar el estado del libro.
@@ -14,6 +15,7 @@
 - Compilación de demostración en un solo archivo (`npm run build:demo`).
 
 **Mejoras**
+
 - Confirmaciones dentro de la página en lugar de ventanas del navegador (que pueden estar bloqueadas).
 - La app sigue funcionando si el navegador bloquea `localStorage` (usa memoria temporal).
 - Las valoraciones de solo lectura ya no meten botones dentro de enlaces (HTML válido).
@@ -23,16 +25,40 @@
 - Las portadas generadas usan más colores y muestran el autor.
 
 **Verificación**
+
 - 32 pruebas automáticas (utilidades, almacén local y flujo completo de la interfaz) y 8 de integración contra Postgres con RLS.
 - 0 problemas de accesibilidad detectados con axe-core en todas las pantallas, en claro y oscuro.
 - La configuración de nginx se ha probado con nginx real.
 
 **Arreglado**
+
 - «Probar con libros de ejemplo» abría la biblioteca antes de crear los libros y salía vacía.
 
 ## 0.1.0
 
 Primera versión: biblioteca, búsqueda con Open Library, entradas privadas o públicas, perfil público, exportación y modo demo.
+
+## 0.3.0
+
+**Calidad y configuración**
+
+- ESLint 9 y Prettier, con `.editorconfig`, `.nvmrc`, `.gitattributes` y `npm run check` (lint + formato + pruebas + compilación).
+- CI de GitHub con lint, formato, pruebas y compilación. La prueba de base de datos pasa a un flujo manual (`db-integration.yml`).
+- Dependabot, plantillas de issues y de pull request, `CONTRIBUTING.md` y `SECURITY.md`.
+
+**Seguridad**
+
+- Cabeceras de seguridad y política de contenido (CSP) en `vercel.json` y `nginx.conf`, probadas con un navegador real.
+
+**Aplicación**
+
+- Recuperar contraseña por correo (`/restablecer`) y mensajes de error de autenticación en castellano.
+- Pantalla de error en lugar de la página en blanco (`ErrorBoundary`).
+- Título de la portada más contenido; metadatos para compartir, manifiesto, iconos y `robots.txt`.
+
+**Verificación**
+
+- 46 pruebas automáticas; lint y formato sin avisos. El lint detectó un fallo real (funciones no expuestas en el contexto de sesión) antes de publicar.
 
 ## 0.2.1
 

@@ -28,7 +28,8 @@ export default function SearchPage() {
     try {
       setResults(await searchBooks(query, { signal: controller.current.signal }))
     } catch (e) {
-      if (e.name !== 'AbortError') setError(e.message || 'No se pudo buscar. Prueba a añadir el libro a mano.')
+      if (e.name !== 'AbortError')
+        setError(e.message || 'No se pudo buscar. Prueba a añadir el libro a mano.')
     } finally {
       setLoading(false)
     }
@@ -63,8 +64,8 @@ export default function SearchPage() {
 
       {isStaticDemo && (
         <p className="note">
-          En esta demostración la búsqueda en Open Library está desactivada. En la versión instalada encontrarás
-          millones de libros con portada; aquí puedes añadir uno a mano.
+          En esta demostración la búsqueda en Open Library está desactivada. En la versión instalada
+          encontrarás millones de libros con portada; aquí puedes añadir uno a mano.
         </p>
       )}
 
@@ -90,7 +91,9 @@ export default function SearchPage() {
       )}
 
       {results && results.length === 0 && !loading && (
-        <p className="status-line">No hemos encontrado nada con esa búsqueda. Prueba con otro título o añade el libro a mano.</p>
+        <p className="status-line">
+          No hemos encontrado nada con esa búsqueda. Prueba con otro título o añade el libro a mano.
+        </p>
       )}
 
       {results && results.length > 0 && (
@@ -113,7 +116,12 @@ export default function SearchPage() {
                   ) : (
                     <div className="result__actions" role="group" aria-label={`Añadir ${book.title}`}>
                       {STATUSES.map((s) => (
-                        <button key={s.value} type="button" className="button button--small button--ghost" onClick={() => add(book, s.value, key)}>
+                        <button
+                          key={s.value}
+                          type="button"
+                          className="button button--small button--ghost"
+                          onClick={() => add(book, s.value, key)}
+                        >
                           {s.label}
                         </button>
                       ))}

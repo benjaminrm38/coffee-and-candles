@@ -60,7 +60,12 @@ describe.skipIf(!URL_BASE)('supabaseStore contra Postgres + RLS', () => {
     use(asUser(ANA))
     ana = await store.profiles.get(ANA)
     expect(ana.username).toMatch(/^ana_/)
-    const updated = await store.profiles.update(ANA, { username: 'ana_lee', displayName: 'Ana Lee', bio: 'Leo de noche', readingGoal: 24 })
+    const updated = await store.profiles.update(ANA, {
+      username: 'ana_lee',
+      displayName: 'Ana Lee',
+      bio: 'Leo de noche',
+      readingGoal: 24,
+    })
     expect(updated).toMatchObject({ username: 'ana_lee', displayName: 'Ana Lee', readingGoal: 24 })
   })
 
@@ -74,19 +79,46 @@ describe.skipIf(!URL_BASE)('supabaseStore contra Postgres + RLS', () => {
 
   it('crea libros sin duplicarlos y guarda progreso, estado y valoración', async () => {
     use(asUser(ANA))
-    const data = { olKey: '/works/OL1W', title: 'Frankenstein', authors: ['Mary Shelley'], year: 1818, pages: 280 }
+    const data = {
+      olKey: '/works/OL1W',
+      title: 'Frankenstein',
+      authors: ['Mary Shelley'],
+      year: 1818,
+      pages: 280,
+    }
     book = await store.books.add(ANA, data)
     const again = await store.books.add(ANA, data)
     expect(again.id).toBe(book.id)
-    const updated = await store.books.update(book.id, { status: 'leyendo', startedAt: '2026-11-01', currentPage: 70, rating: 4 })
-    expect(updated).toMatchObject({ status: 'leyendo', startedAt: '2026-11-01', currentPage: 70, rating: 4, pages: 280 })
+    const updated = await store.books.update(book.id, {
+      status: 'leyendo',
+      startedAt: '2026-11-01',
+      currentPage: 70,
+      rating: 4,
+    })
+    expect(updated).toMatchObject({
+      status: 'leyendo',
+      startedAt: '2026-11-01',
+      currentPage: 70,
+      rating: 4,
+      pages: 280,
+    })
     expect(await store.books.list(ANA)).toHaveLength(1)
   })
 
   it('crea, edita, publica y lista entradas', async () => {
     use(asUser(ANA))
-    privateEntry = await store.entries.add(ANA, { bookId: book.id, kind: 'nota', body: 'Mi secreto', page: 12 })
-    publicEntry = await store.entries.add(ANA, { bookId: book.id, kind: 'resena', body: 'Reseña pública', visibility: 'publica' })
+    privateEntry = await store.entries.add(ANA, {
+      bookId: book.id,
+      kind: 'nota',
+      body: 'Mi secreto',
+      page: 12,
+    })
+    publicEntry = await store.entries.add(ANA, {
+      bookId: book.id,
+      kind: 'resena',
+      body: 'Reseña pública',
+      visibility: 'publica',
+    })
     expect(privateEntry.visibility).toBe('privada')
     const edited = await store.entries.update(privateEntry.id, { body: 'Mi secreto editado', page: 13 })
     expect(edited).toMatchObject({ body: 'Mi secreto editado', page: 13 })
@@ -114,7 +146,11 @@ describe.skipIf(!URL_BASE)('supabaseStore contra Postgres + RLS', () => {
     use(asUser(undefined, 'anon'))
     const feed = await store.publicFeed.listByUsername('ana_lee')
     expect(feed).toHaveLength(1)
-    expect(feed[0]).toMatchObject({ body: 'Reseña pública', bookTitle: 'Frankenstein', bookAuthors: ['Mary Shelley'] })
+    expect(feed[0]).toMatchObject({
+      body: 'Reseña pública',
+      bookTitle: 'Frankenstein',
+      bookAuthors: ['Mary Shelley'],
+    })
     expect(JSON.stringify(feed)).not.toContain('secreto')
     expect(await store.profiles.getByUsername('ana_lee')).toMatchObject({ displayName: 'Ana Lee' })
     expect(await store.publicFeed.listByUsername('no_existe')).toEqual([])
@@ -134,7 +170,9 @@ describe.skipIf(!URL_BASE)('supabaseStore contra Postgres + RLS', () => {
     await store.books.add(BEN, { title: 'Libro de Ben' })
     await store.account.remove()
     use(asUser(undefined, 'anon'))
-    expect(await store.profiles.getByUsername((await store.profiles.getByUsername('ana_lee')).username)).toBeTruthy()
+    expect(
+      await store.profiles.getByUsername((await store.profiles.getByUsername('ana_lee')).username),
+    ).toBeTruthy()
     use(asUser(ANA))
     expect(await store.profiles.get(BEN)).toBeNull()
   })

@@ -21,8 +21,8 @@ export default function LandingPage() {
         <div className="hero__copy">
           <h1>Donde las historias se quedan y cada página deja huella</h1>
           <p className="hero__lead">
-            COFFEE & CANDLES es un diario de lectura. Anota ideas, guarda citas y escribe reseñas de cada libro. Todo es
-            privado hasta que tú decides publicarlo.
+            COFFEE & CANDLES es un diario de lectura. Anota ideas, guarda citas y escribe reseñas de cada
+            libro. Todo es privado hasta que tú decides publicarlo.
           </p>
           <p className="hero__actions">
             <Link className="button button--large" to="/entrar">

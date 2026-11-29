@@ -39,7 +39,12 @@ describe('localStore', () => {
 
   it('las entradas nacen privadas y no aparecen en el perfil público hasta publicarlas', async () => {
     const book = await store.books.add(user.id, { title: 'Libro' })
-    const entry = await store.entries.add(user.id, { bookId: book.id, kind: 'nota', body: 'Hola', page: '12' })
+    const entry = await store.entries.add(user.id, {
+      bookId: book.id,
+      kind: 'nota',
+      body: 'Hola',
+      page: '12',
+    })
     expect(entry.visibility).toBe('privada')
     expect(entry.page).toBe(12)
     expect(await store.publicFeed.listByUsername('ana_lopez')).toHaveLength(0)

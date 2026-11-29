@@ -48,7 +48,11 @@ export default function SettingsPage() {
   async function exportDiary(format) {
     const [books, entries] = await Promise.all([store.books.list(user.id), store.entries.listAll(user.id)])
     if (format === 'json') {
-      downloadFile('marginalia.json', JSON.stringify({ profile, books, entries }, null, 2), 'application/json')
+      downloadFile(
+        'marginalia.json',
+        JSON.stringify({ profile, books, entries }, null, 2),
+        'application/json',
+      )
     } else {
       downloadFile('marginalia.md', buildMarkdown({ profile, books, entries }), 'text/markdown')
     }
@@ -81,11 +85,20 @@ export default function SettingsPage() {
         </label>
         <label className="field">
           <span className="field__label">Nombre visible</span>
-          <input value={form.displayName} maxLength={60} onChange={(e) => setForm({ ...form, displayName: e.target.value })} />
+          <input
+            value={form.displayName}
+            maxLength={60}
+            onChange={(e) => setForm({ ...form, displayName: e.target.value })}
+          />
         </label>
         <label className="field">
           <span className="field__label">Presentación breve (280 caracteres como máximo)</span>
-          <textarea rows={3} maxLength={280} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} />
+          <textarea
+            rows={3}
+            maxLength={280}
+            value={form.bio}
+            onChange={(e) => setForm({ ...form, bio: e.target.value })}
+          />
         </label>
         <label className="field">
           <span className="field__label">Meta de libros leídos al año (opcional)</span>
@@ -112,10 +125,15 @@ export default function SettingsPage() {
       <div className="form">
         <h2>Descarga tu diario</h2>
         {isStaticDemo ? (
-          <p className="note">La descarga funciona en la versión instalada de COFFEE & CANDLES, no en esta demostración.</p>
+          <p className="note">
+            La descarga funciona en la versión instalada de COFFEE & CANDLES, no en esta demostración.
+          </p>
         ) : (
           <>
-            <p>Incluye todos tus libros y entradas, también las privadas. El archivo se genera en tu dispositivo.</p>
+            <p>
+              Incluye todos tus libros y entradas, también las privadas. El archivo se genera en tu
+              dispositivo.
+            </p>
             <p className="empty__actions">
               <button type="button" className="button button--ghost" onClick={() => exportDiary('md')}>
                 Descargar en Markdown
@@ -137,7 +155,9 @@ export default function SettingsPage() {
           No se puede deshacer.
         </p>
         <label className="field">
-          <span className="field__label">Para confirmar, escribe tu nombre de usuario ({profile.username})</span>
+          <span className="field__label">
+            Para confirmar, escribe tu nombre de usuario ({profile.username})
+          </span>
           <input value={confirmText} onChange={(e) => setConfirmText(e.target.value)} autoComplete="off" />
         </label>
         {deleteError && (
@@ -146,7 +166,12 @@ export default function SettingsPage() {
           </p>
         )}
         <p>
-          <button type="button" className="button button--danger" disabled={!canDelete || busy} onClick={deleteAccount}>
+          <button
+            type="button"
+            className="button button--danger"
+            disabled={!canDelete || busy}
+            onClick={deleteAccount}
+          >
             Borrar mi cuenta y mis datos
           </button>
         </p>

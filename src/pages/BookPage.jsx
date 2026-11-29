@@ -63,7 +63,9 @@ export default function BookPage() {
   }
 
   async function toggleVisibility(entry) {
-    await store.entries.update(entry.id, { visibility: entry.visibility === 'publica' ? 'privada' : 'publica' })
+    await store.entries.update(entry.id, {
+      visibility: entry.visibility === 'publica' ? 'privada' : 'publica',
+    })
     await refreshEntries()
   }
 
@@ -102,7 +104,9 @@ export default function BookPage() {
         <BookCover book={book} size="lg" />
         <div className="book-head__info">
           <h1>{book.title}</h1>
-          <p className="book-head__meta">{[book.authors.join(', '), book.year].filter(Boolean).join(' · ')}</p>
+          <p className="book-head__meta">
+            {[book.authors.join(', '), book.year].filter(Boolean).join(' · ')}
+          </p>
 
           <div className="book-head__controls">
             <label className="field field--inline">
@@ -117,7 +121,11 @@ export default function BookPage() {
             </label>
             <div className="field field--inline">
               <span className="field__label">Tu valoración</span>
-              <RatingStars value={book.rating} onChange={(rating) => updateBook({ rating })} label="Tu valoración" />
+              <RatingStars
+                value={book.rating}
+                onChange={(rating) => updateBook({ rating })}
+                label="Tu valoración"
+              />
             </div>
           </div>
 
@@ -138,7 +146,10 @@ export default function BookPage() {
                   min="1"
                   inputMode="numeric"
                   defaultValue={book.currentPage ?? ''}
-                  onBlur={(e) => e.target.value !== String(book.currentPage ?? '') && updateBook({ currentPage: e.target.value })}
+                  onBlur={(e) =>
+                    e.target.value !== String(book.currentPage ?? '') &&
+                    updateBook({ currentPage: e.target.value })
+                  }
                 />
               </label>
               <label className="field field--inline">
@@ -149,7 +160,9 @@ export default function BookPage() {
                   min="1"
                   inputMode="numeric"
                   defaultValue={book.pages ?? ''}
-                  onBlur={(e) => e.target.value !== String(book.pages ?? '') && updateBook({ pages: e.target.value })}
+                  onBlur={(e) =>
+                    e.target.value !== String(book.pages ?? '') && updateBook({ pages: e.target.value })
+                  }
                 />
               </label>
             </div>

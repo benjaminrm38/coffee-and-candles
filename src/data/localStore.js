@@ -33,14 +33,23 @@ function readSession() {
 const emit = (session) => listeners.forEach((cb) => cb(session))
 
 async function enter(email) {
-  const clean = String(email ?? '').trim().toLowerCase()
-  if (!clean || !clean.includes('@')) throw new Error('Escribe un correo con formato válido (por ejemplo, ana@correo.com).')
+  const clean = String(email ?? '')
+    .trim()
+    .toLowerCase()
+  if (!clean || !clean.includes('@'))
+    throw new Error('Escribe un correo con formato válido (por ejemplo, ana@correo.com).')
   const session = { user: { id: LOCAL_ID, email: clean } }
   storage().setItem(SESSION_KEY, JSON.stringify(session))
   const db = readDb()
   if (!db.profile) {
     const name = clean.split('@')[0]
-    db.profile = { id: LOCAL_ID, username: slugifyUsername(name), displayName: name, bio: '', readingGoal: null }
+    db.profile = {
+      id: LOCAL_ID,
+      username: slugifyUsername(name),
+      displayName: name,
+      bio: '',
+      readingGoal: null,
+    }
     writeDb(db)
   }
   emit(session)
@@ -64,6 +73,12 @@ export const localStore = {
     },
     async signIn(email) {
       await enter(email)
+    },
+    async requestPasswordReset() {
+      throw new Error('En el modo demo no hay contraseñas.')
+    },
+    async updatePassword() {
+      throw new Error('En el modo demo no hay contraseñas.')
     },
     async signOut() {
       storage().removeItem(SESSION_KEY)
@@ -200,7 +215,12 @@ export const localStore = {
         .filter((e) => e.visibility === 'publica')
         .map((e) => {
           const book = db.books.find((b) => b.id === e.bookId)
-          return { ...e, bookTitle: book?.title ?? '', bookAuthors: book?.authors ?? [], bookCoverUrl: book?.coverUrl ?? null }
+          return {
+            ...e,
+            bookTitle: book?.title ?? '',
+            bookAuthors: book?.authors ?? [],
+            bookCoverUrl: book?.coverUrl ?? null,
+          }
         })
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     },

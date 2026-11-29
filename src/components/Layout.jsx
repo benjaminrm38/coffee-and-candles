@@ -1,10 +1,12 @@
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
+import ErrorBoundary from './ErrorBoundary.jsx'
 import useTheme from '../hooks/useTheme.js'
 
 export default function Layout() {
   const { user, profile, isDemo, signOut } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const { theme, next } = useTheme()
 
   async function handleSignOut() {
@@ -46,12 +48,19 @@ export default function Layout() {
         </div>
       </header>
       <main id="contenido" className="content">
-        <Outlet />
+        <ErrorBoundary key={location.pathname}>
+          <Outlet />
+        </ErrorBoundary>
       </main>
       <footer className="footer">
         <p>COFFEE & CANDLES · proyecto de código abierto. Los datos de libros vienen de Open Library.</p>
         <p>
-          <button type="button" className="link-button" onClick={next} aria-label={`Tema ${theme}. Pulsa para cambiarlo`}>
+          <button
+            type="button"
+            className="link-button"
+            onClick={next}
+            aria-label={`Tema ${theme}. Pulsa para cambiarlo`}
+          >
             Tema: {theme}
           </button>
         </p>
