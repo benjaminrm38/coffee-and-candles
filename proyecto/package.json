@@ -1,0 +1,31 @@
+{
+  "name": "coffee-and-candles",
+  "private": true,
+  "version": "0.2.0",
+  "description": "Diario de lectura COFFEE & CANDLES: notas, citas y reseñas por libro.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:db": "vitest run tests/integration",
+    "build:demo": "vite build --mode static"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.1.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "jsdom": "^25.0.1",
+    "vite": "^5.4.11",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^2.1.8"
+  }
+}

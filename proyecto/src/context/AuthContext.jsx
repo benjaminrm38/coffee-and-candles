@@ -1,0 +1,61 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { isDemo, store } from '../data/index.js'
+
+const AuthContext = createContext(null)
+
+export function AuthProvider({ children }) {
+  const [session, setSession] = useState(null)
+  const [profile, setProfile] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const userId = session?.user?.id ?? null
+
+  useEffect(() => {
+    let active = true
+    store.auth
+      .getSession()
+      .then((s) => {
+        if (active) setSession(s)
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    const off = store.auth.onAuthChange((s) => active && setSession(s))
+    return () => {
+      active = false
+      off()
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!userId) {
+      setProfile(null)
+      return undefined
+    }
+    let active = true
+    store.profiles
+      .get(userId)
+      .then((p) => active && setProfile(p))
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [userId])
+
+  const signIn = useCallback((email, password) => store.auth.signIn(email, password), [])
+  const signUp = useCallback((email, password) => store.auth.signUp(email, password), [])
+  const signOut = useCallback(() => store.auth.signOut(), [])
+
+  const value = useMemo(
+    () => ({ session, user: session?.user ?? null, profile, setProfile, loading, isDemo, signIn, signUp, signOut }),
+    [session, profile, loading, signIn, signUp, signOut],
+  )
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext)
+  if (!ctx) throw new Error('useAuth debe usarse dentro de <AuthProvider>')
+  return ctx
+}
