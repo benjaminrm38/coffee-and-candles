@@ -17,7 +17,7 @@ AuthContext  ──►  store  (src/data/index.js)
 
 Las páginas **nunca** importan Supabase. Solo hablan con `store`, que elige el almacén según las variables de entorno:
 
-- Con `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` → `supabaseStore`.
+- Con `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` (o la antigua `VITE_SUPABASE_ANON_KEY`) → `supabaseStore`.
 - Sin ellas → `localStore` (modo demo).
 
 Por qué importa:
@@ -28,13 +28,13 @@ Por qué importa:
 
 ### Interfaz del almacén
 
-| Área | Métodos |
-| --- | --- |
-| `auth` | `getSession`, `onAuthChange`, `signUp`, `signIn`, `signOut` |
-| `profiles` | `get`, `getByUsername`, `update` |
-| `books` | `list`, `get`, `add`, `update`, `remove` |
-| `entries` | `listByBook`, `listAll`, `add`, `update`, `remove` |
-| `publicFeed` | `listByUsername` |
+| Área         | Métodos                                                     |
+| ------------ | ----------------------------------------------------------- |
+| `auth`       | `getSession`, `onAuthChange`, `signUp`, `signIn`, `signOut` |
+| `profiles`   | `get`, `getByUsername`, `update`                            |
+| `books`      | `list`, `get`, `add`, `update`, `remove`                    |
+| `entries`    | `listByBook`, `listAll`, `add`, `update`, `remove`          |
+| `publicFeed` | `listByUsername`                                            |
 
 Todos devuelven promesas y objetos en `camelCase`; `supabaseStore` traduce desde/hacia `snake_case`.
 
@@ -53,15 +53,15 @@ auth.users ─1:1─ profiles ─1:N─ books ─1:N─ entries
 
 La seguridad **no** depende del código del frontend, sino de las políticas **RLS** de Postgres en `supabase/schema.sql`:
 
-| Recurso | Quién lo ve | Quién lo modifica |
-| --- | --- | --- |
-| Perfil | Cualquiera | Solo su dueño |
-| Libro | Su dueño; el resto solo si tiene alguna entrada pública | Solo su dueño |
-| Entrada | Su dueño; el resto solo si es pública | Solo su dueño |
+| Recurso | Quién lo ve                                             | Quién lo modifica |
+| ------- | ------------------------------------------------------- | ----------------- |
+| Perfil  | Cualquiera                                              | Solo su dueño     |
+| Libro   | Su dueño; el resto solo si tiene alguna entrada pública | Solo su dueño     |
+| Entrada | Su dueño; el resto solo si es pública                   | Solo su dueño     |
 
 Además:
 
-- Un *trigger* impide insertar entradas en libros de otro usuario.
+- Un _trigger_ impide insertar entradas en libros de otro usuario.
 - La función `delete_my_account()` solo borra al usuario que la llama.
 - La vista `public_entries` usa `security_invoker = true`, así que nunca expone más de lo que permiten las políticas.
 - El esquema se ha probado con dos usuarios y un visitante anónimo: ver, editar, borrar y suplantar entradas ajenas falla como debe.
@@ -83,3 +83,18 @@ Un único CSS (`src/styles/index.css`) con tokens en `:root`. Ver [`DISENO.md`](
 - El inicio de sesión real (Supabase Auth / GoTrue): las pruebas de integración simulan usuarios con JWT.
 - Los archivos Docker no se han ejecutado con Docker (sí se probó `nginx.conf` con nginx real).
 - El trabajo `db-integration` del CI está escrito pero aún no se ha ejecutado en GitHub.
+
+## Autenticación y errores
+
+- `AuthContext` expone `signIn`, `signUp`, `signOut`, `requestPasswordReset` y `updatePassword`.
+- Recuperar contraseña: `AuthPage` (modo «forgot») pide el enlace; el correo lleva a `/restablecer`, donde Supabase abre una sesión de recuperación y `ResetPasswordPage` guarda la nueva contraseña. En modo demo no aplica.
+- `src/lib/authErrors.js` traduce los errores de Supabase al castellano; `supabaseStore` los pasa por ahí.
+- `ErrorBoundary` envuelve cada ruta en `Layout`: si una pantalla falla, la cabecera sigue funcionando y se ofrece recargar.
+
+## Seguridad en el navegador
+
+`vercel.json` (Vercel) y `nginx.conf` (Docker) envían las mismas cabeceras: `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` y una **CSP** que solo permite scripts propios, tipografías de Google Fonts, imágenes por HTTPS y conexiones a `*.supabase.co` y `openlibrary.org`. Si cambias de proveedor o usas un dominio propio en Supabase, actualiza `connect-src`.
+
+## Calidad del código
+
+ESLint (reglas de React y hooks) y Prettier. `npm run check` lo ejecuta todo y es lo que corre el CI. La regla `react-hooks/set-state-in-effect` está desactivada a propósito: cargar datos al abrir una pantalla es el patrón usado en las páginas.

@@ -6,9 +6,9 @@
 
 1. Sube el repositorio a GitHub.
 2. En Vercel, **Add New → Project** e importa el repositorio. Detecta Vite sola.
-3. En *Environment Variables* añade `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
+3. En _Environment Variables_ añade `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` (o la antigua `VITE_SUPABASE_ANON_KEY`).
 4. Despliega. `vercel.json` ya redirige todas las rutas a `index.html`.
-5. Vuelve a Supabase y añade la URL final en la configuración de URLs de *Authentication* (si no, los enlaces de confirmación por correo no te traerán de vuelta).
+5. Vuelve a Supabase y añade la URL final en la configuración de URLs de _Authentication_ (si no, los enlaces de confirmación por correo no te traerán de vuelta).
 
 ## Opción 2: Netlify
 
@@ -42,7 +42,7 @@ El dominio debe apuntar con un registro `A` a la IP del servidor, y los puertos 
 
 ### Copias de seguridad
 
-Los datos viven en Supabase, no en el contenedor. Programa una copia periódica con `pg_dump` (cadena de conexión en *Project Settings → Database*) o con las copias que ofrezca tu plan de Supabase.
+Los datos viven en Supabase, no en el contenedor. Programa una copia periódica con `pg_dump` (cadena de conexión en _Project Settings → Database_) o con las copias que ofrezca tu plan de Supabase.
 
 ## Lista de comprobación tras desplegar
 
@@ -60,3 +60,11 @@ Los datos viven en Supabase, no en el contenedor. Programa una copia periódica 
 
 - **`nginx.conf`**: probado con nginx real (rutas internas devuelven la app, caché larga en `/assets/`, 404 real para archivos inexistentes y cabeceras de seguridad).
 - **`Dockerfile` y `docker-compose.yml`**: escritos con la configuración estándar, pero **no se han podido ejecutar** (no había Docker). Pruébalos primero en local con `docker compose up --build` y corrige lo que haga falta antes de ofrecerlo a un cliente.
+
+## Cabeceras de seguridad
+
+`vercel.json` ya incluye las cabeceras y la política de contenido (CSP). Si algo deja de cargar tras un cambio (por ejemplo un dominio propio para Supabase), abre la consola del navegador: los bloqueos aparecen como «Refused to connect…». Añade el dominio a `connect-src`.
+
+## Recuperar contraseña
+
+Para que el enlace del correo vuelva a tu web, en Supabase → _Authentication → URL Configuration_ la **Site URL** debe ser la dirección de tu web y las **Redirect URLs** deben incluir `https://tu-dominio/**` (así cubre `/restablecer`).
