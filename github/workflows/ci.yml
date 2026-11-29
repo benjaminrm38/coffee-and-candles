@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  # Prueba el acceso a datos real: Postgres + PostgREST con las reglas de seguridad (RLS) activas.
+  db-integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: t2
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Preparar la base de datos
+        run: |
+          for f in scripts/db-test/stub-supabase.sql supabase/schema.sql scripts/db-test/seed-users.sql; do
+            psql -h 127.0.0.1 -U postgres -d t2 -v ON_ERROR_STOP=1 -q -f "$f"
+          done
+      - name: Arrancar PostgREST
+        run: |
+          curl -sSL https://github.com/PostgREST/postgrest/releases/download/v12.2.3/postgrest-v12.2.3-linux-static-x64.tar.xz | tar xJ
+          ./postgrest scripts/db-test/postgrest.conf &
+          for i in $(seq 1 20); do curl -sf http://127.0.0.1:3000/ >/dev/null && break; sleep 1; done
+      - run: npm run test:db
+        env:
+          PGREST_URL: http://127.0.0.1:3000
