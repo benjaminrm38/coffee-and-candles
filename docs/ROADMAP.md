@@ -1,32 +1,32 @@
 # Hoja de ruta
 
-Las marcadas con 🟢 son buenas primeras *issues* para aprender React o recibir contribuciones.
+La prioridad del proyecto es que lectores puedan llevar su diario y encontrarse alrededor de los libros. Las funciones marcadas como «hechas» están disponibles en la aplicación; las próximas se implementarán por fases, conservando la privacidad y la compatibilidad con Supabase.
 
-## Hecho (v0.2)
+## Hecho
 
-Editar entradas, título por pantalla, modo oscuro, progreso de lectura, fechas automáticas, meta anual y borrado de cuenta. Detalle en `CHANGELOG.md`.
+- Diario por libro con notas, citas, reseñas, entradas privadas y publicación selectiva.
+- Biblioteca con estados, progreso, valoraciones, metas, estadísticas, racha y Modo vela.
+- Descubrir títulos por género con datos de Open Library.
+- Perfiles personalizables y estantería destacada.
+- The Society con publicaciones, comentarios, seguidores, correspondencia, encuentros y clubes.
+- Búsqueda de clubes por nombre, tema y lector fundador; filtro entre todos los clubes y los círculos propios.
+- Persistencia en Supabase con políticas RLS y pruebas de integración.
 
-## Próximas
+Detalle de cambios en `CHANGELOG.md`.
 
-- 🟢 **Importar un JSON exportado** (la exportación ya existe; falta el camino de vuelta). Hay que conservar las fechas originales de cada entrada.
-- 🟢 **Etiquetas** en las entradas y filtro por etiqueta. Requiere una columna `tags text[]` en `entries`.
-- 🟢 **Paginación de la búsqueda** («Ver más resultados»): Open Library admite `page` y `limit`.
-- 🟢 **Editar libros añadidos a mano**: cambiar título, autor y portada (URL).
-- **Página pública de cada reseña** con enlace propio y metadatos para compartir (Open Graph). Para que las redes sociales los lean hace falta renderizado en servidor o una función que genere las etiquetas.
-- **Estadísticas**: libros por mes, páginas leídas, valoración media.
-- **Reiniciar una lectura** (releer un libro conservando el historial de lecturas anteriores).
+## Próximas mejoras
 
-## Ideas más grandes
+1. **Lectura compartida por club**: proponer el libro del mes, fechas de lectura y conversación organizada por club. Requiere una migración aditiva con RLS.
+2. **Importar el diario** desde un JSON exportado o un CSV de Goodreads, conservando fechas y evitando duplicados.
+3. **Etiquetas para notas y citas**, con búsqueda en el diario.
+4. **Relecturas**: guardar varias ediciones de lectura del mismo libro sin perder el historial.
+5. **Tarjetas de cita y resumen anual** listos para compartir, con controles claros de privacidad.
+6. **PWA** instalable con lectura y escritura sin conexión, sincronizando cambios al recuperar la red.
+7. **Internacionalización** en español e inglés.
 
-- **Clubes de lectura**: grupos privados donde varios lectores comparten notas de un mismo libro.
-- **Feed de seguidos**: seguir a otros lectores y ver sus publicaciones.
-- **PWA** para usarla como app en el móvil, con funcionamiento sin conexión.
-- **Internacionalización**: textos en varios idiomas (ahora todo está en español).
-- **Importar desde Goodreads** (CSV).
+## Deuda técnica
 
-## Deuda técnica conocida
-
-- El inicio de sesión real (Supabase Auth) no tiene pruebas automáticas; los usuarios de las pruebas de integración se simulan con JWT.
-- El trabajo `db-integration` de GitHub Actions está escrito, pero todavía no se ha ejecutado en GitHub.
-- El CSS es un único archivo; si crece, dividirlo por componentes.
-- Falta un límite de frecuencia (*rate limit*) en el registro; Supabase ofrece uno configurable.
+- Añadir pruebas de integración de la autenticación real y de políticas para los nuevos flujos de clubes.
+- Dividir el CSS global gradualmente cuando una pantalla necesite cambios sustanciales.
+- Configurar límites de frecuencia y protección anti-spam en el registro.
+- Mantener las pruebas de integración Postgres y compilación en CI.

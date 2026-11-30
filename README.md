@@ -1,6 +1,6 @@
 # Coffee & Candles
 
-**Diario de lectura con perfil público opcional.** Guarda notas, citas y reseñas de cada libro que lees y publica solo lo que quieras compartir.
+**Diario de lectura y comunidad literaria.** Guarda notas, citas y reseñas, descubre círculos de lectura y conversa con lectores. Tu diario sigue siendo privado por defecto; tú decides qué compartir.
 
 ![Portada de Coffee & Candles](docs/img/landing.png)
 
@@ -94,9 +94,9 @@ Mejoras previstas (importar JSON, etiquetas, estadísticas, clubes de lectura…
 - Tipografías: Literata y Schibsted Grotesk (Google Fonts, licencia OFL).
 - Licencia [MIT](LICENSE).
 
-## The Society: comunidad ampliada
+## The Society: comunidad de lectura
 
-La sección `/sociedad` incorpora cuatro espacios: el feed social, clubes de lectura, correspondencia privada y encuentros literarios. Para habilitar estas funciones con cuentas reales de Supabase, ejecuta en SQL Editor, en este orden:
+La sección `/sociedad` reúne cuatro espacios: el salón para conversar sobre libros, clubes de lectura que puedes buscar por nombre o tema y filtrar por tus círculos, correspondencia privada y encuentros literarios. Para habilitar estas funciones con cuentas reales de Supabase, ejecuta en SQL Editor, en este orden:
 
 1. `supabase/schema.sql`
 2. `supabase/reading-sessions.sql`
@@ -104,7 +104,7 @@ La sección `/sociedad` incorpora cuatro espacios: el feed social, clubes de lec
 4. `supabase/community.sql`
 5. `supabase/profile-media.sql` (foto, portada y personalización del perfil)
 
-`community.sql` crea clubes y membresías, mensajes directos con lectura restringida a emisor y destinatario, encuentros y asistentes. Las políticas RLS deben permanecer activas. No publiques nunca la clave `service_role` en el frontend.
+`community.sql` crea clubes y membresías, mensajes directos con lectura restringida a emisor y destinatario, encuentros y asistentes. Los clubes permiten explorar todos los círculos, buscar por nombre o tema y consultar tus membresías. Las políticas RLS deben permanecer activas. No publiques nunca la clave `service_role` en el frontend.
 
 La aplicación requiere Supabase para autenticación, persistencia y funciones comunitarias. Sin credenciales muestra instrucciones de configuración.
 
