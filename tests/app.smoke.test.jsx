@@ -29,7 +29,7 @@ describe('flujo completo en modo demo', () => {
 
     // Landing
     expect(await screen.findByRole('heading', { level: 1, name: /un refugio cálido para las historias/i })).toBeTruthy()
-    fireEvent.click(screen.getByRole('link', { name: /empezar mi diario/i }))
+    fireEvent.click(screen.getByRole('link', { name: /entrar en mi refugio/i }))
 
     // Registro en modo demo
     fireEvent.change(await screen.findByLabelText(/correo electrónico/i), { target: { value: 'rehus@correo.com' } })
