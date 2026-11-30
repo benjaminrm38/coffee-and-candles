@@ -28,7 +28,7 @@ describe('flujo completo en modo demo', () => {
     renderApp('/')
 
     // Landing
-    expect(await screen.findByRole('heading', { level: 1, name: /con tus propias palabras/i })).toBeTruthy()
+    expect(await screen.findByRole('heading', { level: 1, name: /un refugio cálido para las historias/i })).toBeTruthy()
     fireEvent.click(screen.getByRole('link', { name: /empezar mi diario/i }))
 
     // Registro en modo demo
@@ -87,7 +87,7 @@ describe('flujo completo en modo demo', () => {
 
   it('edita, borra con confirmación, registra progreso y fechas, y borra la cuenta', async () => {
     renderApp('/')
-    fireEvent.click(await screen.findByRole('button', { name: /probar con libros de ejemplo/i }))
+    fireEvent.click(await screen.findByRole('button', { name: /explorar la biblioteca/i }))
     expect(await screen.findByRole('heading', { name: /tu biblioteca/i })).toBeTruthy()
     expect(document.title).toMatch(/Tu biblioteca/)
 
@@ -131,13 +131,13 @@ describe('flujo completo en modo demo', () => {
     fireEvent.change(screen.getByLabelText(/escribe tu nombre de usuario/i), { target: { value: 'lector' } })
     expect(del.disabled).toBe(false)
     fireEvent.click(del)
-    expect(await screen.findByRole('heading', { level: 1, name: /con tus propias palabras/i })).toBeTruthy()
+    expect(await screen.findByRole('heading', { level: 1, name: /un refugio cálido para las historias/i })).toBeTruthy()
     expect(localStorage.getItem('marginalia:v1')).toBeNull()
   })
 
   it('muestra la meta anual en la biblioteca', async () => {
     renderApp('/')
-    fireEvent.click(await screen.findByRole('button', { name: /probar con libros de ejemplo/i }))
+    fireEvent.click(await screen.findByRole('button', { name: /explorar la biblioteca/i }))
     await screen.findByRole('heading', { name: /tu biblioteca/i })
     fireEvent.click(screen.getByRole('link', { name: /ajustes/i }))
     fireEvent.change(await screen.findByLabelText(/meta de libros leídos/i), { target: { value: '12' } })
