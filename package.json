@@ -1,8 +1,8 @@
 {
-  "name": "coffee-and-candles",
+  "name": "marginalia",
   "private": true,
-  "version": "0.3.0",
-  "description": "Diario de lectura COFFEE & CANDLES: notas, citas y reseñas por libro.",
+  "version": "0.2.0",
+  "description": "Diario de lectura: notas, citas y reseñas por libro, con perfil público opcional.",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,11 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:db": "vitest run tests/integration",
-    "build:demo": "vite build --mode static",
-    "lint": "eslint .",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "check": "npm run lint && npm run format:check && npm test && npm run build"
+    "build:demo": "vite build --mode static"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",
@@ -24,21 +20,12 @@
     "react-router-dom": "^6.28.0"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.1.0",
     "@vitejs/plugin-react": "^4.3.4",
-    "eslint": "^9.39.5",
-    "eslint-plugin-react": "^7.37.5",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "globals": "^17.14.0",
     "jsdom": "^25.0.1",
-    "prettier": "^3.10.1",
     "vite": "^5.4.11",
     "vite-plugin-singlefile": "^2.3.4",
     "vitest": "^2.1.8"
-  },
-  "engines": {
-    "node": ">=20"
   }
 }
