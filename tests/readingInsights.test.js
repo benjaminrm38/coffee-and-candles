@@ -46,6 +46,13 @@ describe('readingStreak', () => {
     ], now)).toBe(0)
   })
 
+  it('cuenta sesiones guardadas como días de lectura', () => {
+    expect(readingStreak([], now, [
+      { createdAt: '2026-11-30T10:00:00' },
+      { createdAt: '2026-11-29T09:00:00' },
+    ])).toBe(2)
+  })
+
   it('tolera fechas inválidas y entradas vacías', () => {
     expect(readingStreak([entry('diario', 'fecha inválida')], now)).toBe(0)
     expect(readingStreak([], now)).toBe(0)

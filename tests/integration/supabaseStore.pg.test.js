@@ -83,6 +83,17 @@ describe.skipIf(!URL_BASE)('supabaseStore contra Postgres + RLS', () => {
     expect(await store.books.list(ANA)).toHaveLength(1)
   })
 
+  it('registra sesiones de lectura de forma atómica y suma páginas al libro', async () => {
+    use(asUser(ANA))
+    const session = await store.readingSessions.add(ANA, book.id, { durationSeconds: 1200, pagesRead: 12 })
+    expect(session).toMatchObject({ userId: ANA, bookId: book.id, durationSeconds: 1200, pagesRead: 12 })
+    expect((await store.books.get(book.id)).currentPage).toBe(82)
+    await expect(store.readingSessions.add(ANA, book.id, { durationSeconds: 60, pagesRead: 300 })).rejects.toThrow(/superan las páginas restantes/)
+    expect((await store.books.get(book.id)).currentPage).toBe(82)
+    expect(await store.readingSessions.listByBook(ANA, book.id)).toHaveLength(1)
+    expect(await store.readingSessions.listAll(ANA)).toHaveLength(1)
+  })
+
   it('crea, edita, publica y lista entradas', async () => {
     use(asUser(ANA))
     privateEntry = await store.entries.add(ANA, { bookId: book.id, kind: 'nota', body: 'Mi secreto', page: 12 })
@@ -97,6 +108,8 @@ describe.skipIf(!URL_BASE)('supabaseStore contra Postgres + RLS', () => {
 
   it('otro usuario solo ve lo público y no puede modificar nada ajeno', async () => {
     use(asUser(BEN))
+    expect(await store.readingSessions.listAll(BEN)).toEqual([])
+    await expect(store.readingSessions.add(BEN, book.id, { durationSeconds: 60, pagesRead: 1 })).rejects.toThrow()
     const seen = await store.entries.listByBook(book.id)
     expect(seen.map((e) => e.body)).toEqual(['Reseña pública'])
     // El libro de Ana es visible (tiene una entrada pública), pero no editable ni borrable.

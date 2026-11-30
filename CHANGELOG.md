@@ -1,5 +1,13 @@
 # Cambios
 
+## 2026-11-30 · Modo vela
+- Temporizador de lectura con pausa, continuación y registro de minutos por sesión.
+- Registro opcional de páginas avanzadas; actualiza el progreso del libro al guardar la sesión.
+- Historial de sesiones por libro y racha que también reconoce sesiones temporizadas.
+- Migración Supabase con RLS y escritura atómica de sesión/progreso; el modo demo persiste sesiones en localStorage.
+- Animación de llama discreta, adaptable a móvil y desactivada con `prefers-reduced-motion`.
+
+
 ## 2026-11-30 · Estadísticas y racha
 - Desglose mensual de libros terminados durante el año seleccionado.
 - Racha de lectura calculada con días que contienen al menos una entrada de tipo diario; notas y citas quedan fuera.

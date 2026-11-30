@@ -42,7 +42,7 @@ jobs:
       - run: npm ci
       - name: Preparar la base de datos
         run: |
-          for f in scripts/db-test/stub-supabase.sql supabase/schema.sql scripts/db-test/seed-users.sql; do
+          for f in scripts/db-test/stub-supabase.sql supabase/schema.sql supabase/reading-sessions.sql scripts/db-test/seed-users.sql; do
             psql -h 127.0.0.1 -U postgres -d t2 -v ON_ERROR_STOP=1 -q -f "$f"
           done
       - name: Arrancar PostgREST

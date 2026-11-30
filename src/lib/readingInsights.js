@@ -30,16 +30,15 @@ export function booksReadByMonth(books, year) {
  * Cuenta días consecutivos con una entrada de diario.
  * La racha sigue activa durante hoy; si aún no hay entrada hoy, ayer mantiene la racha.
  */
-export function readingStreak(entries, now = new Date()) {
+export function readingStreak(entries, now = new Date(), sessions = []) {
   const today = localDayNumber(now)
   if (today === null) return 0
 
-  const readingDays = new Set(
-    entries
-      .filter((entry) => entry.kind === 'diario')
-      .map((entry) => localDayNumber(entry.createdAt))
-      .filter((day) => day !== null),
-  )
+  const activityDates = [
+    ...entries.filter((entry) => entry.kind === 'diario').map((entry) => entry.createdAt),
+    ...sessions.map((session) => session.createdAt),
+  ]
+  const readingDays = new Set(activityDates.map(localDayNumber).filter((day) => day !== null))
 
   let day = readingDays.has(today) ? today : readingDays.has(today - 1) ? today - 1 : null
   if (day === null) return 0

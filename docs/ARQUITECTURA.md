@@ -34,9 +34,10 @@ Por qué importa:
 | `profiles` | `get`, `getByUsername`, `update` |
 | `books` | `list`, `get`, `add`, `update`, `remove` |
 | `entries` | `listByBook`, `listAll`, `add`, `update`, `remove` |
+| `readingSessions` | `listByBook`, `listAll`, `add` |
 | `publicFeed` | `listByUsername` |
 
-Todos devuelven promesas y objetos en `camelCase`; `supabaseStore` traduce desde/hacia `snake_case`.
+Todos devuelven promesas y objetos en `camelCase`; `supabaseStore` traduce desde/hacia `snake_case`. Las sesiones se habilitan con `supabase/reading-sessions.sql` y actualizan el progreso dentro de una sola transacción.
 
 ## Modelo de datos
 

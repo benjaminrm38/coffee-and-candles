@@ -15,15 +15,19 @@ export default function LibraryPage() {
   usePageTitle('Tu biblioteca')
   const [books, setBooks] = useState([])
   const [entries, setEntries] = useState([])
+  const [readingSessions, setReadingSessions] = useState([])
+  const [sessionsAvailable, setSessionsAvailable] = useState(true)
   const [filter, setFilter] = useState('todos')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   const load = useCallback(async () => {
     try {
-      const [nextBooks, nextEntries] = await Promise.all([store.books.list(user.id), store.entries.listAll(user.id)])
+      const [nextBooks, nextEntries, nextSessions] = await Promise.all([store.books.list(user.id), store.entries.listAll(user.id), store.readingSessions.listAll(user.id)])
       setBooks(nextBooks)
       setEntries(nextEntries)
+      setReadingSessions(Array.isArray(nextSessions) ? nextSessions : [])
+      setSessionsAvailable(nextSessions !== null)
       setError('')
     } catch (e) {
       setError(e.message)
@@ -53,7 +57,7 @@ export default function LibraryPage() {
   const pagesRecorded = books.reduce((total, book) => total + (Number(book.currentPage) || 0), 0)
   const monthlyReads = booksReadByMonth(books, year)
   const busiestMonth = Math.max(1, ...monthlyReads.map((month) => month.count))
-  const streak = readingStreak(entries)
+  const streak = readingStreak(entries, new Date(), readingSessions)
 
   async function loadDemo() {
     await store.seedDemo(user.id)
@@ -76,6 +80,8 @@ export default function LibraryPage() {
           {error}
         </p>
       )}
+
+      {!sessionsAvailable && store.mode === 'supabase' && <p className="note" role="status">Para guardar sesiones de lectura en Supabase, ejecuta <code>supabase/reading-sessions.sql</code>.</p>}
 
       <section className="reading-stats" aria-label="Tus hábitos de lectura">
         <div className="reading-stat"><span>En tu biblioteca</span><strong>{books.length}</strong></div>
