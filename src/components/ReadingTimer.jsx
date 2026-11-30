@@ -38,6 +38,7 @@ export default function ReadingTimer({ book, onBookUpdated }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const elapsed = elapsedBeforeRun + (runningSince ? Math.floor((now - runningSince) / 1000) : 0)
 
   useEffect(() => {
     let active = true
@@ -65,7 +66,6 @@ export default function ReadingTimer({ book, onBookUpdated }) {
     return () => window.clearInterval(interval)
   }, [runningSince])
 
-  const elapsed = elapsedBeforeRun + (runningSince ? Math.floor((now - runningSince) / 1000) : 0)
   const currentPage = Number(book.currentPage) || 0
   const maxPages = Number(book.pages) > 0 ? Math.max(0, Number(book.pages) - currentPage) : undefined
   const supportsPages = maxPages === undefined || maxPages > 0

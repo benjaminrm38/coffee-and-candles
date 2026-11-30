@@ -91,7 +91,6 @@ describe.skipIf(!URL_BASE)('supabaseStore contra Postgres + RLS', () => {
     await expect(store.readingSessions.add(ANA, book.id, { durationSeconds: 60, pagesRead: 300 })).rejects.toThrow(/superan las páginas restantes/)
     expect((await store.books.get(book.id)).currentPage).toBe(82)
     expect(await store.readingSessions.listByBook(ANA, book.id)).toHaveLength(1)
-    expect(await store.readingSessions.listByBook(ANA, book.id)).toHaveLength(1)
     expect(await store.readingSessions.listAll(ANA)).toHaveLength(1)
   })
 
