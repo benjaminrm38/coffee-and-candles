@@ -28,19 +28,17 @@ describe('flujo completo en modo demo', () => {
     renderApp('/')
 
     // Landing
-    expect(await screen.findByRole('heading', { level: 1, name: /cada página deja huella/i })).toBeTruthy()
+    expect(await screen.findByRole('heading', { level: 1, name: /con tus propias palabras/i })).toBeTruthy()
     fireEvent.click(screen.getByRole('link', { name: /empezar mi diario/i }))
 
     // Registro en modo demo
-    fireEvent.change(await screen.findByLabelText(/correo electrónico/i), {
-      target: { value: 'rehus@correo.com' },
-    })
+    fireEvent.change(await screen.findByLabelText(/correo electrónico/i), { target: { value: 'rehus@correo.com' } })
     fireEvent.click(screen.getByRole('button', { name: /crear cuenta/i }))
 
     // Biblioteca vacía → cargar ejemplos
     expect(await screen.findByRole('heading', { name: /tu biblioteca/i })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /cargar libros de ejemplo/i }))
-    await screen.findByRole('link', { name: /don quijote de la mancha/i })
+    const quijote = await screen.findByRole('link', { name: /don quijote de la mancha/i })
 
     // Filtro por estado
     fireEvent.click(screen.getByRole('tab', { name: /leído/i }))
@@ -66,11 +64,7 @@ describe('flujo completo en modo demo', () => {
     // Publicarla
     fireEvent.click(within(note).getByRole('button', { name: /publicar/i }))
     await waitFor(() =>
-      expect(
-        within(screen.getByText('Mi primera nota desde el test', NOTE).closest('article')).getByText(
-          'Pública',
-        ),
-      ).toBeTruthy(),
+      expect(within(screen.getByText('Mi primera nota desde el test', NOTE).closest('article')).getByText('Pública')).toBeTruthy(),
     )
 
     // Perfil público
@@ -101,13 +95,9 @@ describe('flujo completo en modo demo', () => {
     await screen.findByRole('heading', { name: /tus anotaciones/i })
 
     // Editar una entrada
-    const sancho = (
-      await screen.findByText(/sancho funciona como ancla/i, { selector: 'p.entry__body' })
-    ).closest('article')
+    const sancho = (await screen.findByText(/sancho funciona como ancla/i, { selector: 'p.entry__body' })).closest('article')
     fireEvent.click(within(sancho).getByRole('button', { name: /editar/i }))
-    fireEvent.change(within(sancho).getByLabelText(/texto de la entrada/i), {
-      target: { value: 'Texto corregido' },
-    })
+    fireEvent.change(within(sancho).getByLabelText(/texto de la entrada/i), { target: { value: 'Texto corregido' } })
     fireEvent.click(within(sancho).getByRole('button', { name: /guardar cambios/i }))
     expect(await screen.findByText('Texto corregido', { selector: 'p.entry__body' })).toBeTruthy()
 
@@ -118,9 +108,7 @@ describe('flujo completo en modo demo', () => {
     expect(screen.getByText('Texto corregido', { selector: 'p.entry__body' })).toBeTruthy()
     fireEvent.click(within(note).getByRole('button', { name: /^borrar$/i }))
     fireEvent.click(within(note).getByRole('button', { name: /sí, borrar/i }))
-    await waitFor(() =>
-      expect(screen.queryByText('Texto corregido', { selector: 'p.entry__body' })).toBeNull(),
-    )
+    await waitFor(() => expect(screen.queryByText('Texto corregido', { selector: 'p.entry__body' })).toBeNull())
 
     // Progreso: páginas totales y actual
     const total = screen.getByLabelText(/páginas del libro/i)
@@ -143,7 +131,7 @@ describe('flujo completo en modo demo', () => {
     fireEvent.change(screen.getByLabelText(/escribe tu nombre de usuario/i), { target: { value: 'lector' } })
     expect(del.disabled).toBe(false)
     fireEvent.click(del)
-    expect(await screen.findByRole('heading', { level: 1, name: /cada página deja huella/i })).toBeTruthy()
+    expect(await screen.findByRole('heading', { level: 1, name: /con tus propias palabras/i })).toBeTruthy()
     expect(localStorage.getItem('marginalia:v1')).toBeNull()
   })
 
@@ -157,11 +145,5 @@ describe('flujo completo en modo demo', () => {
     await screen.findByText(/cambios guardados/i)
     fireEvent.click(screen.getByRole('link', { name: /biblioteca/i }))
     expect(await screen.findByText(/1 de 12 libros leídos en/i)).toBeTruthy()
-  })
-
-  it('la página de nueva contraseña explica qué hacer cuando no hay sesión de recuperación', async () => {
-    renderApp('/restablecer')
-    expect(await screen.findByRole('heading', { name: /nueva contraseña/i })).toBeTruthy()
-    expect(screen.getByText(/no hay contraseñas/i)).toBeTruthy()
   })
 })

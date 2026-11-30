@@ -15,12 +15,7 @@ describe('statusPatch', () => {
   })
   it('al terminar fija fin, rellena inicio y completa las páginas', () => {
     const patch = statusPatch({ startedAt: null, pages: 300 }, 'leido', '2026-04-10')
-    expect(patch).toMatchObject({
-      status: 'leido',
-      startedAt: '2026-04-10',
-      finishedAt: '2026-04-10',
-      currentPage: 300,
-    })
+    expect(patch).toMatchObject({ status: 'leido', startedAt: '2026-04-10', finishedAt: '2026-04-10', currentPage: 300 })
   })
   it('«quiero leer» no toca fechas', () => {
     expect(statusPatch({ startedAt: '2026-02-01' }, 'quiero_leer')).toEqual({ status: 'quiero_leer' })

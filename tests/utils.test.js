@@ -61,15 +61,7 @@ describe('buildMarkdown', () => {
       profile: { displayName: 'Ana' },
       books: [{ id: 'b1', title: 'Libro A', authors: ['Autor'], status: 'leido', rating: 5 }],
       entries: [
-        {
-          id: 'e1',
-          bookId: 'b1',
-          kind: 'cita',
-          body: 'Una frase',
-          page: 7,
-          visibility: 'publica',
-          createdAt: '2026-01-02T10:00:00Z',
-        },
+        { id: 'e1', bookId: 'b1', kind: 'cita', body: 'Una frase', page: 7, visibility: 'publica', createdAt: '2026-01-02T10:00:00Z' },
       ],
     })
     expect(md).toContain('# Diario de lectura de Ana')
