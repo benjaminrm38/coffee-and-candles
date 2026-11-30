@@ -6,7 +6,7 @@
 
 ## Qué hace
 
-- **Biblioteca personal** con estados (quiero leer, leyendo, leído), valoración de 1 a 5, progreso de lectura y fechas de inicio y fin automáticas.
+- **Biblioteca personal** con estados (quiero leer, leyendo, leído), valoración de 1 a 5, progreso de lectura, fechas automáticas y sesiones temporizadas con el Modo vela.
 - **Meta anual** de libros leídos, con contador.
 - **Cuatro tipos de entrada** por libro: nota, cita (con página), reseña y diario de lectura. Se pueden editar.
 - **Privado por defecto.** Cada entrada nace en «Solo yo» y se publica con un clic.
@@ -32,13 +32,14 @@ Abre la dirección que muestra la terminal, pulsa **Empezar mi diario**, escribe
 ## Conectar una base de datos real (Supabase)
 
 1. Crea un proyecto gratuito en [supabase.com](https://supabase.com).
-2. En el **SQL Editor**, pega todo el contenido de [`supabase/schema.sql`](supabase/schema.sql) y ejecútalo. Crea las tablas, las reglas de seguridad (RLS) y la vista pública.
-3. Copia `.env.example` como `.env.local` y rellena:
+2. En el **SQL Editor**, pega y ejecuta [`supabase/schema.sql`](supabase/schema.sql) para crear las tablas principales, las reglas de seguridad (RLS) y la vista pública.
+3. Ejecuta [`supabase/reading-sessions.sql`](supabase/reading-sessions.sql) después del esquema para habilitar y proteger el guardado del Modo vela.
+4. Copia `.env.example` como `.env.local` y rellena:
    - `VITE_SUPABASE_URL`: la URL de tu proyecto.
    - `VITE_SUPABASE_ANON_KEY`: la clave `anon` / pública (en *Project Settings → API*; los nombres del menú pueden variar).
-4. Reinicia `npm run dev`. El aviso amarillo de «Modo demo» desaparecerá.
-5. Ejecuta también [`supabase/profile-media.sql`](supabase/profile-media.sql) para añadir los campos de personalización y el bucket público de imágenes con políticas que limitan las subidas a la carpeta de cada usuario.
-6. En *Authentication* puedes desactivar la confirmación por correo mientras desarrollas, y añadir la URL de tu despliegue en la configuración de URLs.
+5. Reinicia `npm run dev`. El aviso amarillo de «Modo demo» desaparecerá.
+6. Ejecuta también [`supabase/profile-media.sql`](supabase/profile-media.sql) para añadir los campos de personalización y el bucket público de imágenes con políticas que limitan las subidas a la carpeta de cada usuario.
+7. En *Authentication* puedes desactivar la confirmación por correo mientras desarrollas, y añadir la URL de tu despliegue en la configuración de URLs.
 
 > **Nunca** pongas la clave `service_role` en el frontend. La clave `anon` es pública por diseño: la seguridad real la imponen las políticas RLS del esquema.
 
@@ -56,7 +57,7 @@ Abre la dirección que muestra la terminal, pulsa **Empezar mi diario**, escribe
 ## Descubrir y hábitos de lectura
 
 - **Descubrir** explora recomendaciones de Open Library por género y permite guardar cualquier título en «Quiero leer» sin salir de la experiencia.
-- **Hábitos** muestra libros terminados por mes, la racha de días con entradas de diario, páginas registradas y valoración media. La racha se calcula con entradas ya existentes y no cuenta notas ni citas.
+- **Hábitos** muestra libros terminados por mes, la racha de días con entradas de diario o sesiones de lectura, páginas registradas y valoración media. Las sesiones añaden minutos y páginas avanzadas al libro.
 
 La vista de Descubrir usa Open Library en la aplicación normal. La compilación estática de demostración sigue funcionando sin red y muestra un aviso cuando las búsquedas externas están desactivadas.
 
@@ -101,9 +102,10 @@ Mejoras previstas (importar JSON, etiquetas, estadísticas, clubes de lectura…
 La sección `/sociedad` incorpora cuatro espacios: el feed social, clubes de lectura, correspondencia privada y encuentros literarios. Para habilitar estas funciones con cuentas reales de Supabase, ejecuta en SQL Editor, en este orden:
 
 1. `supabase/schema.sql`
-2. `supabase/social.sql`
-3. `supabase/community.sql`
-4. `supabase/profile-media.sql` (foto, portada y personalización del perfil)
+2. `supabase/reading-sessions.sql`
+3. `supabase/social.sql`
+4. `supabase/community.sql`
+5. `supabase/profile-media.sql` (foto, portada y personalización del perfil)
 
 `community.sql` crea clubes y membresías, mensajes directos con lectura restringida a emisor y destinatario, encuentros y asistentes. Las políticas RLS deben permanecer activas. No publiques nunca la clave `service_role` en el frontend.
 

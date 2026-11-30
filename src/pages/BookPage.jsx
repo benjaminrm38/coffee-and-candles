@@ -4,6 +4,7 @@ import BookCover from '../components/BookCover.jsx'
 import ConfirmAction from '../components/ConfirmAction.jsx'
 import EntryCard from '../components/EntryCard.jsx'
 import EntryComposer from '../components/EntryComposer.jsx'
+import ReadingTimer from '../components/ReadingTimer.jsx'
 import RatingStars from '../components/RatingStars.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { store } from '../data/index.js'
@@ -160,6 +161,8 @@ export default function BookPage() {
               </p>
             )}
           </div>
+
+          <ReadingTimer key={book.id} book={book} onBookUpdated={setBook} />
 
           <ConfirmAction
             label="Quitar de mi biblioteca"

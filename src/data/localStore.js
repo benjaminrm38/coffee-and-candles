@@ -1,6 +1,7 @@
 // Almacén en el navegador (localStorage). Se usa en MODO DEMO, cuando no hay Supabase configurado.
 // Expone exactamente la misma interfaz que supabaseStore.js para poder intercambiarlos.
 import { normalizeGoal } from '../lib/readingStatus.js'
+import { normalizeReadingSessionInput } from '../lib/readingSessions.js'
 import { safeStorage } from '../lib/safeStorage.js'
 import { newId, normalizePage, normalizeRating, slugifyUsername } from '../lib/utils.js'
 import { DEMO_BOOKS } from './demoSeed.js'
@@ -19,7 +20,7 @@ function readDb() {
   try {
     const raw = storage().getItem(DB_KEY) ?? storage().getItem(LEGACY_DB_KEY) ?? '{}'
     const parsed = JSON.parse(raw)
-    return { profile: null, books: [], entries: [], ...parsed }
+    return { profile: null, books: [], entries: [], readingSessions: [], ...parsed }
   } catch {
     return { profile: null, books: [], entries: [] }
   }
@@ -216,6 +217,29 @@ export const localStore = {
       const db = readDb()
       db.entries = db.entries.filter((e) => e.id !== id)
       writeDb(db)
+    },
+  },
+
+  readingSessions: {
+    async listByBook(userId, bookId) {
+      return (readDb().readingSessions ?? []).filter((session) => session.userId === userId && session.bookId === bookId).sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    },
+    async listAll(userId) {
+      return (readDb().readingSessions ?? []).filter((session) => session.userId === userId).sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    },
+    async add(userId, bookId, input) {
+      const { durationSeconds, pagesRead } = normalizeReadingSessionInput(input.durationSeconds, input.pagesRead)
+      const db = readDb()
+      const book = db.books.find((item) => item.id === bookId && item.userId === userId)
+      if (!book) throw new Error('No se encontró el libro en tu biblioteca.')
+      const currentPage = Number(book.currentPage) || 0
+      if (book.pages && pagesRead > Math.max(0, book.pages - currentPage)) throw new Error('Las páginas indicadas superan las páginas restantes del libro.')
+      if (pagesRead > 0) book.currentPage = currentPage + pagesRead
+      db.readingSessions ??= []
+      const session = { id: newId(), userId, bookId, durationSeconds, pagesRead, createdAt: now() }
+      db.readingSessions.push(session)
+      writeDb(db)
+      return session
     },
   },
 

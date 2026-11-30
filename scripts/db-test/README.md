@@ -1,6 +1,6 @@
 # Prueba de integración con una base de datos real
 
-Comprueba `supabaseStore` (el código que usa la app con Supabase) contra **Postgres + PostgREST** con las reglas de seguridad (RLS) de `supabase/schema.sql` activas: dos usuarios y un visitante anónimo intentan ver, editar y borrar cosas ajenas.
+Comprueba `supabaseStore` (el código que usa la app con Supabase) contra **Postgres + PostgREST** con las reglas de seguridad (RLS) de `supabase/schema.sql y supabase/reading-sessions.sql` activas: dos usuarios y un visitante anónimo intentan ver, editar y borrar cosas ajenas.
 
 No prueba el inicio de sesión (GoTrue): los usuarios se simulan con tokens JWT firmados.
 

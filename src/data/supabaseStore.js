@@ -3,6 +3,7 @@
 import { supabase } from '../lib/supabase.js'
 import { normalizeGoal } from '../lib/readingStatus.js'
 import { normalizePage, normalizeRating } from '../lib/utils.js'
+import { normalizeReadingSessionInput } from '../lib/readingSessions.js'
 
 function check(error) {
   if (!error) return
@@ -32,6 +33,12 @@ const toBook = (r) => ({
   finishedAt: r.finished_at,
   createdAt: r.created_at,
 })
+
+const toReadingSession = (r) => ({ id: r.id, userId: r.user_id, bookId: r.book_id, durationSeconds: r.duration_seconds, pagesRead: r.pages_read, createdAt: r.created_at })
+
+const isMissingReadingSessions = (error) => ['42P01', 'PGRST205', 'PGRST202'].includes(error?.code) && /reading_sessions|record_reading_session/i.test(`${error.message ?? ''} ${error.details ?? ''}`)
+
+const readingSessionsMigrationHint = 'Para activar el Modo vela en Supabase, ejecuta supabase/reading-sessions.sql.'
 
 const toEntry = (r) => ({
   id: r.id,
@@ -263,6 +270,29 @@ export const supabaseStore = {
     async remove(id) {
       const { error } = await supabase.from('entries').delete().eq('id', id)
       check(error)
+    },
+  },
+
+  readingSessions: {
+    async listByBook(userId, bookId) {
+      const { data, error } = await supabase.from('reading_sessions').select('*').eq('user_id', userId).eq('book_id', bookId).order('created_at', { ascending: false }).limit(20)
+      if (isMissingReadingSessions(error)) return null
+      check(error)
+      return (data ?? []).map(toReadingSession)
+    },
+    async listAll(userId) {
+      const { data, error } = await supabase.from('reading_sessions').select('*').eq('user_id', userId).order('created_at', { ascending: false })
+      if (isMissingReadingSessions(error)) return null
+      check(error)
+      return (data ?? []).map(toReadingSession)
+    },
+    async add(userId, bookId, input) {
+      const { durationSeconds, pagesRead } = normalizeReadingSessionInput(input.durationSeconds, input.pagesRead)
+      const { data, error } = await supabase.rpc('record_reading_session', { p_book_id: bookId, p_duration_seconds: durationSeconds, p_pages_read: pagesRead })
+      if (isMissingReadingSessions(error)) throw new Error(readingSessionsMigrationHint)
+      check(error)
+      const row = Array.isArray(data) ? data[0] : data
+      return toReadingSession(row)
     },
   },
 
