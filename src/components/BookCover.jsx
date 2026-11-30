@@ -3,12 +3,14 @@ import { hashString } from '../lib/utils.js'
 
 // Paleta [fondo, texto] para las portadas generadas cuando el libro no tiene imagen.
 const COVER_COLORS = [
-  ['#3A1623', '#E0C58A'],
-  ['#1D2A2A', '#D9C28F'],
-  ['#2B1B3A', '#E6CFA0'],
-  ['#14171F', '#D8B86C'],
-  ['#3B2A1A', '#F0DCAE'],
-  ['#2A1620', '#E8C9A0'],
+  ['#14213D', '#FFE27A'],
+  ['#3B2F63', '#F6C1D6'],
+  ['#1F4E5F', '#E9F2B3'],
+  ['#5B2A3C', '#FFD9C2'],
+  ['#2D3B2F', '#DCE9C8'],
+  ['#4A3B1F', '#F3E2B3'],
+  ['#2B3A67', '#D6E4FF'],
+  ['#4C2A5E', '#FFE3A3'],
 ]
 
 export default function BookCover({ book, size = 'md' }) {
@@ -20,12 +22,7 @@ export default function BookCover({ book, size = 'md' }) {
   return (
     <div className={`cover cover--${size}`} style={showImage ? undefined : { background: bg, color: fg }}>
       {showImage ? (
-        <img
-          src={book.coverUrl}
-          alt={`Portada de ${book.title}`}
-          loading="lazy"
-          onError={() => setFailed(true)}
-        />
+        <img src={book.coverUrl} alt={`Portada de ${book.title}`} loading="lazy" onError={() => setFailed(true)} />
       ) : (
         <div className="cover__text">
           {book.authors?.[0] && <span className="cover__author">{book.authors[0]}</span>}

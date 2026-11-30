@@ -19,10 +19,10 @@ export default function LandingPage() {
     <>
       <section className="hero">
         <div className="hero__copy">
-          <h1>Donde las historias se quedan y cada página deja huella</h1>
+          <h1>Lo que lees, con tus propias palabras</h1>
           <p className="hero__lead">
-            COFFEE & CANDLES es un diario de lectura. Anota ideas, guarda citas y escribe reseñas de cada
-            libro. Todo es privado hasta que tú decides publicarlo.
+            Marginalia es un diario de lectura. Anota ideas, guarda citas y escribe reseñas de cada libro. Todo es
+            privado hasta que tú decides publicarlo.
           </p>
           <p className="hero__actions">
             <Link className="button button--large" to="/entrar">
@@ -36,7 +36,7 @@ export default function LandingPage() {
           </p>
         </div>
 
-        <figure className="sample" aria-label="Ejemplo de una página de COFFEE & CANDLES">
+        <figure className="sample" aria-label="Ejemplo de una página de Marginalia">
           <div className="sample__head">
             <strong>Don Quijote de la Mancha</strong>
             <span>Miguel de Cervantes</span>

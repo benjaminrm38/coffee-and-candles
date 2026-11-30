@@ -45,24 +45,10 @@ export function AuthProvider({ children }) {
   const signIn = useCallback((email, password) => store.auth.signIn(email, password), [])
   const signUp = useCallback((email, password) => store.auth.signUp(email, password), [])
   const signOut = useCallback(() => store.auth.signOut(), [])
-  const requestPasswordReset = useCallback((email) => store.auth.requestPasswordReset(email), [])
-  const updatePassword = useCallback((password) => store.auth.updatePassword(password), [])
 
   const value = useMemo(
-    () => ({
-      session,
-      user: session?.user ?? null,
-      profile,
-      setProfile,
-      loading,
-      isDemo,
-      signIn,
-      signUp,
-      signOut,
-      requestPasswordReset,
-      updatePassword,
-    }),
-    [session, profile, loading, signIn, signUp, signOut, requestPasswordReset, updatePassword],
+    () => ({ session, user: session?.user ?? null, profile, setProfile, loading, isDemo, signIn, signUp, signOut }),
+    [session, profile, loading, signIn, signUp, signOut],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

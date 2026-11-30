@@ -71,11 +71,7 @@ export default function EntryCard({ entry, onDelete, onToggleVisibility, onEdit,
               <button type="submit" className="button button--small" disabled={saving}>
                 {saving ? 'Guardando…' : 'Guardar cambios'}
               </button>
-              <button
-                type="button"
-                className="button button--small button--ghost"
-                onClick={() => setEditing(false)}
-              >
+              <button type="button" className="button button--small button--ghost" onClick={() => setEditing(false)}>
                 Cancelar
               </button>
             </div>
@@ -96,9 +92,7 @@ export default function EntryCard({ entry, onDelete, onToggleVisibility, onEdit,
         <footer className="entry__footer">
           <time dateTime={entry.createdAt}>{formatDate(entry.createdAt)}</time>
           {entry.visibility && (
-            <span className={`pill ${isPublic ? 'pill--public' : ''}`}>
-              {isPublic ? 'Pública' : 'Solo yo'}
-            </span>
+            <span className={`pill ${isPublic ? 'pill--public' : ''}`}>{isPublic ? 'Pública' : 'Solo yo'}</span>
           )}
           {onEdit && !editing && (
             <button type="button" className="link-button" onClick={startEditing}>

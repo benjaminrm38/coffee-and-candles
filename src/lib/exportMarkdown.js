@@ -20,15 +20,7 @@ export function buildMarkdown({ profile, books, entries }) {
       const page = e.page ? ` (p. ${e.page})` : ''
       const visibility = e.visibility === 'publica' ? 'pública' : 'privada'
       lines.push(`### ${kindLabel(e.kind)}${page} — ${formatDate(e.createdAt)} — ${visibility}`)
-      lines.push(
-        e.kind === 'cita'
-          ? e.body
-              .split('\n')
-              .map((l) => `> ${l}`)
-              .join('\n')
-          : e.body,
-        '',
-      )
+      lines.push(e.kind === 'cita' ? e.body.split('\n').map((l) => `> ${l}`).join('\n') : e.body, '')
     }
   }
   return lines.join('\n')

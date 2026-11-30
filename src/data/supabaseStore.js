@@ -1,29 +1,19 @@
 // Almacén en Supabase (Postgres + Auth). Misma interfaz que localStore.js.
 // La seguridad real la imponen las políticas RLS de supabase/schema.sql, no este código.
 import { supabase } from '../lib/supabase.js'
-import { translateAuthError } from '../lib/authErrors.js'
 import { normalizeGoal } from '../lib/readingStatus.js'
 import { normalizePage, normalizeRating } from '../lib/utils.js'
 
 function check(error) {
   if (!error) return
   if (error.code === '23505') throw new Error('Ese nombre de usuario ya está en uso. Prueba con otro.')
-  throw new Error(translateAuthError(error.message))
+  if (error.message?.toLowerCase().includes('invalid login')) throw new Error('Correo o contraseña incorrectos.')
+  throw new Error(error.message)
 }
 
-const toSession = (session) =>
-  session?.user ? { user: { id: session.user.id, email: session.user.email } } : null
+const toSession = (session) => (session?.user ? { user: { id: session.user.id, email: session.user.email } } : null)
 
-const toProfile = (r) =>
-  r
-    ? {
-        id: r.id,
-        username: r.username,
-        displayName: r.display_name ?? '',
-        bio: r.bio ?? '',
-        readingGoal: r.reading_goal ?? null,
-      }
-    : null
+const toProfile = (r) => (r ? { id: r.id, username: r.username, displayName: r.display_name ?? '', bio: r.bio ?? '', readingGoal: r.reading_goal ?? null } : null)
 
 const toBook = (r) => ({
   id: r.id,
@@ -101,16 +91,6 @@ export const supabaseStore = {
       const { error } = await supabase.auth.signOut()
       check(error)
     },
-    async requestPasswordReset(email) {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/restablecer`,
-      })
-      check(error)
-    },
-    async updatePassword(password) {
-      const { error } = await supabase.auth.updateUser({ password })
-      check(error)
-    },
   },
 
   profiles: {
@@ -120,11 +100,7 @@ export const supabaseStore = {
       return toProfile(data)
     },
     async getByUsername(username) {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('username', username)
-        .maybeSingle()
+      const { data, error } = await supabase.from('profiles').select('*').eq('username', username).maybeSingle()
       check(error)
       return toProfile(data)
     },
@@ -261,6 +237,47 @@ export const supabaseStore = {
         .order('created_at', { ascending: false })
       check(error)
       return data.map(toPublicEntry)
+    },
+  },
+
+  social: {
+    async feed(userId) {
+      const [{ data, error }, { data: followed, error: followError }] = await Promise.all([
+        supabase.from('social_posts').select('id,user_id,body,created_at,profiles!social_posts_user_id_fkey(username,display_name),social_likes(user_id),social_comments(id,user_id,body,created_at,profiles(username,display_name))').order('created_at', { ascending: false }).limit(60),
+        supabase.from('social_follows').select('following_id').eq('follower_id', userId),
+      ])
+      check(error); check(followError)
+      const followingIds = new Set((followed ?? []).map((row) => row.following_id))
+      return (data ?? []).map((post) => ({
+        id: post.id, userId: post.user_id, body: post.body, createdAt: post.created_at,
+        author: { username: post.profiles?.username ?? 'lector', displayName: post.profiles?.display_name ?? 'Lector' },
+        likeCount: post.social_likes?.length ?? 0, liked: (post.social_likes ?? []).some((like) => like.user_id === userId), following: followingIds.has(post.user_id),
+        comments: (post.social_comments ?? []).map((comment) => ({ id: comment.id, userId: comment.user_id, body: comment.body, createdAt: comment.created_at, displayName: comment.profiles?.display_name ?? 'Lector', username: comment.profiles?.username ?? 'lector' })),
+      }))
+    },
+    async createPost(userId, body) {
+      const text = String(body ?? '').trim()
+      if (!text) throw new Error('Escribe algo antes de publicar.')
+      const { data, error } = await supabase.from('social_posts').insert({ user_id: userId, body: text }).select('id,user_id,body,created_at').single()
+      check(error); return { id: data.id, userId: data.user_id, body: data.body, createdAt: data.created_at }
+    },
+    async toggleLike(userId, postId, liked) {
+      const result = liked
+        ? await supabase.from('social_likes').delete().eq('post_id', postId).eq('user_id', userId)
+        : await supabase.from('social_likes').insert({ post_id: postId, user_id: userId })
+      check(result.error)
+    },
+    async addComment(userId, postId, body) {
+      const text = String(body ?? '').trim()
+      if (!text) throw new Error('Escribe un comentario.')
+      const { error } = await supabase.from('social_comments').insert({ post_id: postId, user_id: userId, body: text })
+      check(error)
+    },
+    async toggleFollow(userId, targetId, following) {
+      const result = following
+        ? await supabase.from('social_follows').delete().eq('follower_id', userId).eq('following_id', targetId)
+        : await supabase.from('social_follows').insert({ follower_id: userId, following_id: targetId })
+      check(result.error)
     },
   },
 

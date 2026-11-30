@@ -11,15 +11,15 @@ Todo lo demás es tinta sobre papel frío, sin decoración añadida.
 
 ## Tokens
 
-| Nombre     | Valor     | Uso                                               |
-| ---------- | --------- | ------------------------------------------------- |
-| Tinta      | `#14213D` | Texto y botones principales                       |
-| Papel      | `#EEF0F6` | Fondo                                             |
-| Superficie | `#F8F9FC` | Tarjetas, formularios, barra superior             |
-| Grafito    | `#566079` | Texto secundario                                  |
-| Subrayador | `#E0457B` | Línea de margen, foco, estados activos            |
-| Marca      | `#FFE27A` | Subrayado de citas, entradas públicas, aviso demo |
-| Línea      | `#D5D9E5` | Bordes                                            |
+| Nombre | Valor | Uso |
+| --- | --- | --- |
+| Tinta | `#14213D` | Texto y botones principales |
+| Papel | `#EEF0F6` | Fondo |
+| Superficie | `#F8F9FC` | Tarjetas, formularios, barra superior |
+| Grafito | `#566079` | Texto secundario |
+| Subrayador | `#E0457B` | Línea de margen, foco, estados activos |
+| Marca | `#FFE27A` | Subrayado de citas, entradas públicas, aviso demo |
+| Línea | `#D5D9E5` | Bordes |
 
 El rosa no se usa para texto pequeño (su contraste con el papel es bajo); solo en líneas, subrayados y estados.
 

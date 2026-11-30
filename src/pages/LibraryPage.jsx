@@ -68,11 +68,7 @@ export default function LibraryPage() {
 
       {goal ? (
         <p className="goal">
-          <progress
-            max={goal}
-            value={Math.min(readThisYear, goal)}
-            aria-label={`Meta de lectura de ${year}`}
-          />
+          <progress max={goal} value={Math.min(readThisYear, goal)} aria-label={`Meta de lectura de ${year}`} />
           <span>
             {readThisYear} de {goal} libros leídos en {year}
           </span>
@@ -82,10 +78,7 @@ export default function LibraryPage() {
       {books.length === 0 ? (
         <div className="empty">
           <h2>Aquí aparecerán tus libros</h2>
-          <p>
-            Busca un libro para empezar tu diario. Cada libro tiene su propio espacio de notas, citas y
-            reseñas.
-          </p>
+          <p>Busca un libro para empezar tu diario. Cada libro tiene su propio espacio de notas, citas y reseñas.</p>
           <p className="empty__actions">
             <Link className="button" to="/buscar">
               Buscar mi primer libro
@@ -126,9 +119,7 @@ export default function LibraryPage() {
                     <span className="shelf__author">{book.authors.join(', ')}</span>
                     <span className="shelf__meta">
                       <span className="pill">{statusLabel(book.status)}</span>
-                      {book.rating ? (
-                        <RatingStars value={book.rating} label={`Valoración de ${book.title}`} />
-                      ) : null}
+                      {book.rating ? <RatingStars value={book.rating} label={`Valoración de ${book.title}`} /> : null}
                     </span>
                   </Link>
                 </li>

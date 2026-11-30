@@ -8,7 +8,7 @@ const ORDER = ['auto', 'claro', 'oscuro']
 export default function useTheme() {
   const [theme, setTheme] = useState(() => {
     const saved = safeStorage.getItem(KEY)
-    return ORDER.includes(saved) ? saved : 'oscuro'
+    return ORDER.includes(saved) ? saved : 'auto'
   })
 
   useEffect(() => {

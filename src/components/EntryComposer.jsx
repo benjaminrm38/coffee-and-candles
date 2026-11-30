@@ -36,13 +36,7 @@ export default function EntryComposer({ onSubmit }) {
         <legend className="visually-hidden">Tipo de entrada</legend>
         {KINDS.map((k) => (
           <label key={k.value} className={kind === k.value ? 'is-selected' : ''}>
-            <input
-              type="radio"
-              name="kind"
-              value={k.value}
-              checked={kind === k.value}
-              onChange={() => setKind(k.value)}
-            />
+            <input type="radio" name="kind" value={k.value} checked={kind === k.value} onChange={() => setKind(k.value)} />
             {k.label}
           </label>
         ))}
@@ -62,13 +56,7 @@ export default function EntryComposer({ onSubmit }) {
         {usesPage && (
           <label className="field field--inline">
             <span className="field__label">Página</span>
-            <input
-              type="number"
-              min="1"
-              inputMode="numeric"
-              value={page}
-              onChange={(e) => setPage(e.target.value)}
-            />
+            <input type="number" min="1" inputMode="numeric" value={page} onChange={(e) => setPage(e.target.value)} />
           </label>
         )}
         <label className="field field--inline">

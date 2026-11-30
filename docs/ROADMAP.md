@@ -1,6 +1,6 @@
 # Hoja de ruta
 
-Las marcadas con 🟢 son buenas primeras _issues_ para aprender React o recibir contribuciones.
+Las marcadas con 🟢 son buenas primeras *issues* para aprender React o recibir contribuciones.
 
 ## Hecho (v0.2)
 
@@ -29,4 +29,4 @@ Editar entradas, título por pantalla, modo oscuro, progreso de lectura, fechas 
 - El inicio de sesión real (Supabase Auth) no tiene pruebas automáticas; los usuarios de las pruebas de integración se simulan con JWT.
 - El trabajo `db-integration` de GitHub Actions está escrito, pero todavía no se ha ejecutado en GitHub.
 - El CSS es un único archivo; si crece, dividirlo por componentes.
-- Falta un límite de frecuencia (_rate limit_) en el registro; Supabase ofrece uno configurable.
+- Falta un límite de frecuencia (*rate limit*) en el registro; Supabase ofrece uno configurable.

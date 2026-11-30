@@ -3,13 +3,11 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import usePageTitle from '../hooks/usePageTitle.js'
 
-const TITLES = { signup: 'Crea tu diario', login: 'Entra en tu diario', forgot: 'Recupera tu contraseña' }
-
 export default function AuthPage() {
-  const { user, isDemo, signIn, signUp, requestPasswordReset } = useAuth()
+  const { user, isDemo, signIn, signUp } = useAuth()
+  usePageTitle('Entrar')
   const navigate = useNavigate()
   const location = useLocation()
-  usePageTitle('Entrar')
   const [mode, setMode] = useState('signup')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -20,29 +18,16 @@ export default function AuthPage() {
 
   if (user) return <Navigate to={target} replace />
 
-  function switchMode(next) {
-    setMode(next)
-    setError('')
-    setNotice('')
-  }
-
   async function handleSubmit(event) {
     event.preventDefault()
     setError('')
     setNotice('')
-    if (mode !== 'forgot' && !isDemo && password.length < 8) {
+    if (!isDemo && password.length < 8) {
       setError('La contraseña debe tener al menos 8 caracteres.')
       return
     }
     setBusy(true)
     try {
-      if (mode === 'forgot') {
-        await requestPasswordReset(email)
-        setNotice(
-          'Si ese correo tiene una cuenta, te hemos enviado un enlace para elegir una contraseña nueva.',
-        )
-        return
-      }
       if (mode === 'signup') {
         const { needsConfirmation } = await signUp(email, password)
         if (needsConfirmation) {
@@ -61,29 +46,20 @@ export default function AuthPage() {
     }
   }
 
-  const submitLabel = mode === 'signup' ? 'Crear cuenta' : mode === 'login' ? 'Entrar' : 'Enviar enlace'
-
   return (
     <section className="page page--narrow">
-      <h1>{TITLES[mode]}</h1>
+      <h1>{mode === 'signup' ? 'Crea tu diario' : 'Entra en tu diario'}</h1>
       {isDemo && (
         <p className="note">
-          Estás en modo demo: escribe cualquier correo y no hace falta contraseña. Todo se guarda en este
-          navegador.
+          Estás en modo demo: escribe cualquier correo y no hace falta contraseña. Todo se guarda en este navegador.
         </p>
       )}
       <form className="form" onSubmit={handleSubmit}>
         <label className="field">
           <span className="field__label">Correo electrónico</span>
-          <input
-            type="email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
+          <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
-        {!isDemo && mode !== 'forgot' && (
+        {!isDemo && (
           <label className="field">
             <span className="field__label">Contraseña (8 caracteres como mínimo)</span>
             <input
@@ -106,30 +82,15 @@ export default function AuthPage() {
           </p>
         )}
         <button className="button" type="submit" disabled={busy}>
-          {busy ? 'Un momento…' : submitLabel}
+          {busy ? 'Un momento…' : mode === 'signup' ? 'Crear cuenta' : 'Entrar'}
         </button>
       </form>
       <p>
-        {mode === 'signup'
-          ? '¿Ya tienes cuenta? '
-          : mode === 'login'
-            ? '¿Todavía no tienes cuenta? '
-            : '¿La recuerdas? '}
-        <button
-          type="button"
-          className="link-button"
-          onClick={() => switchMode(mode === 'signup' ? 'login' : mode === 'login' ? 'signup' : 'login')}
-        >
-          {mode === 'signup' ? 'Entrar' : mode === 'login' ? 'Crear cuenta' : 'Volver a entrar'}
+        {mode === 'signup' ? '¿Ya tienes cuenta? ' : '¿Todavía no tienes cuenta? '}
+        <button type="button" className="link-button" onClick={() => setMode(mode === 'signup' ? 'login' : 'signup')}>
+          {mode === 'signup' ? 'Entrar' : 'Crear cuenta'}
         </button>
       </p>
-      {mode === 'login' && !isDemo && (
-        <p>
-          <button type="button" className="link-button" onClick={() => switchMode('forgot')}>
-            He olvidado mi contraseña
-          </button>
-        </p>
-      )}
     </section>
   )
 }

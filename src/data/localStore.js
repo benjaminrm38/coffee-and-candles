@@ -33,23 +33,14 @@ function readSession() {
 const emit = (session) => listeners.forEach((cb) => cb(session))
 
 async function enter(email) {
-  const clean = String(email ?? '')
-    .trim()
-    .toLowerCase()
-  if (!clean || !clean.includes('@'))
-    throw new Error('Escribe un correo con formato válido (por ejemplo, ana@correo.com).')
+  const clean = String(email ?? '').trim().toLowerCase()
+  if (!clean || !clean.includes('@')) throw new Error('Escribe un correo con formato válido (por ejemplo, ana@correo.com).')
   const session = { user: { id: LOCAL_ID, email: clean } }
   storage().setItem(SESSION_KEY, JSON.stringify(session))
   const db = readDb()
   if (!db.profile) {
     const name = clean.split('@')[0]
-    db.profile = {
-      id: LOCAL_ID,
-      username: slugifyUsername(name),
-      displayName: name,
-      bio: '',
-      readingGoal: null,
-    }
+    db.profile = { id: LOCAL_ID, username: slugifyUsername(name), displayName: name, bio: '', readingGoal: null }
     writeDb(db)
   }
   emit(session)
@@ -73,12 +64,6 @@ export const localStore = {
     },
     async signIn(email) {
       await enter(email)
-    },
-    async requestPasswordReset() {
-      throw new Error('En el modo demo no hay contraseñas.')
-    },
-    async updatePassword() {
-      throw new Error('En el modo demo no hay contraseñas.')
     },
     async signOut() {
       storage().removeItem(SESSION_KEY)
@@ -215,12 +200,7 @@ export const localStore = {
         .filter((e) => e.visibility === 'publica')
         .map((e) => {
           const book = db.books.find((b) => b.id === e.bookId)
-          return {
-            ...e,
-            bookTitle: book?.title ?? '',
-            bookAuthors: book?.authors ?? [],
-            bookCoverUrl: book?.coverUrl ?? null,
-          }
+          return { ...e, bookTitle: book?.title ?? '', bookAuthors: book?.authors ?? [], bookCoverUrl: book?.coverUrl ?? null }
         })
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     },
@@ -269,6 +249,51 @@ export const localStore = {
   /** Borra todos los datos locales (para el botón de reinicio en ajustes). */
   async resetAll() {
     storage().removeItem(DB_KEY)
+  },
+
+  social: {
+    async feed(userId) {
+      const db = readDb()
+      const posts = db.socialPosts ?? []
+      const likes = db.socialLikes ?? []
+      const comments = db.socialComments ?? []
+      const follows = db.socialFollows ?? []
+      return posts.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((post) => ({
+        ...post,
+        author: post.userId === db.profile?.id ? db.profile : { username: post.username, displayName: post.displayName, bio: '' },
+        liked: likes.some((like) => like.postId === post.id && like.userId === userId),
+        likeCount: likes.filter((like) => like.postId === post.id).length,
+        comments: comments.filter((comment) => comment.postId === post.id).sort((a,b) => a.createdAt.localeCompare(b.createdAt)),
+        following: follows.some((follow) => follow.followingId === post.userId && follow.followerId === userId),
+      }))
+    },
+    async createPost(userId, body, profile) {
+      const text = String(body ?? '').trim()
+      if (!text) throw new Error('Escribe algo antes de publicar.')
+      if (text.length > 1200) throw new Error('La publicación no puede superar los 1200 caracteres.')
+      const db = readDb(); db.socialPosts ??= []
+      const post = { id: newId(), userId, username: profile?.username ?? 'lector', displayName: profile?.displayName ?? 'Lector', body: text, createdAt: now() }
+      db.socialPosts.unshift(post); writeDb(db); return post
+    },
+    async toggleLike(userId, postId) {
+      const db = readDb(); db.socialLikes ??= []
+      const index = db.socialLikes.findIndex((like) => like.postId === postId && like.userId === userId)
+      if (index >= 0) db.socialLikes.splice(index, 1); else db.socialLikes.push({ id: newId(), postId, userId })
+      writeDb(db)
+    },
+    async addComment(userId, postId, body, profile) {
+      const text = String(body ?? '').trim()
+      if (!text) throw new Error('Escribe un comentario.')
+      const db = readDb(); db.socialComments ??= []
+      const comment = { id: newId(), postId, userId, username: profile?.username ?? 'lector', displayName: profile?.displayName ?? 'Lector', body: text.slice(0, 500), createdAt: now() }
+      db.socialComments.push(comment); writeDb(db); return comment
+    },
+    async toggleFollow(userId, targetId) {
+      const db = readDb(); db.socialFollows ??= []
+      const index = db.socialFollows.findIndex((f) => f.followerId === userId && f.followingId === targetId)
+      if (index >= 0) db.socialFollows.splice(index, 1); else db.socialFollows.push({ followerId: userId, followingId: targetId })
+      writeDb(db)
+    },
   },
 
   account: {
