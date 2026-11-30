@@ -73,7 +73,7 @@ export default function LibraryPage() {
       <section className="reading-stats" aria-label="Tus hábitos de lectura">
         <div className="reading-stat"><span>En tu biblioteca</span><strong>{books.length}</strong></div>
         <div className="reading-stat"><span>Leídos en {year}</span><strong>{readThisYear}</strong></div>
-        <div className="reading-stat"><span>Páginas registradas</span><strong>{pagesLogged.toLocaleString('es-ES')}</strong></div>
+        <div className="reading-stat"><span>Páginas registradas</span><strong>{pagesRecorded.toLocaleString('es-ES')}</strong></div>
         <div className="reading-stat"><span>Valoración media</span><strong>{averageRating}</strong></div>
       </section>
 
