@@ -66,8 +66,7 @@ La vista de Descubrir usa Open Library en la aplicación normal. La compilación
 ```
 src/
   data/         Capa de datos: localStore (demo) y supabaseStore, con la misma interfaz
-  lib/          Utilidades puras para calendario y racha de lectura
-  lib/          Utilidades puras: Open Library, exportación, constantes
+  lib/          Open Library, exportación, calendario, sesiones y racha de lectura
   context/      Sesión y perfil (AuthContext)
   components/   Layout, EntryCard, EntryComposer, BookCover, RatingStars…
   pages/        Una pantalla por ruta

@@ -55,6 +55,17 @@ describe('localStore', () => {
     await expect(store.entries.add(user.id, { bookId: book.id, body: '   ' })).rejects.toThrow()
   })
 
+  it('guarda una sesión, suma páginas al libro y la borra en cascada', async () => {
+    const book = await store.books.add(user.id, { title: 'Libro', pages: 100 })
+    await store.books.update(book.id, { currentPage: 20 })
+    const session = await store.readingSessions.add(user.id, book.id, { durationSeconds: 900, pagesRead: 12 })
+    expect(session).toMatchObject({ durationSeconds: 900, pagesRead: 12, bookId: book.id })
+    expect((await store.books.get(book.id)).currentPage).toBe(32)
+    expect(await store.readingSessions.listAll(user.id)).toHaveLength(1)
+    await store.books.remove(book.id)
+    expect(await store.readingSessions.listAll(user.id)).toHaveLength(0)
+  })
+
   it('al borrar un libro se borran sus entradas', async () => {
     const book = await store.books.add(user.id, { title: 'Libro' })
     await store.entries.add(user.id, { bookId: book.id, body: 'x' })

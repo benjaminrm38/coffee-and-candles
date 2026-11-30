@@ -167,6 +167,7 @@ export const localStore = {
       const db = readDb()
       db.books = db.books.filter((b) => b.id !== id)
       db.entries = db.entries.filter((e) => e.bookId !== id)
+      db.readingSessions = (db.readingSessions ?? []).filter((session) => session.bookId !== id)
       writeDb(db)
     },
   },

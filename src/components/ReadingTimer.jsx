@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { store } from '../data/index.js'
 import { statusPatch } from '../lib/readingStatus.js'
+import { safeStorage } from '../lib/safeStorage.js'
 import '../styles/reading-timer.css'
 
 const clockTime = (seconds) => {
@@ -18,15 +19,22 @@ const durationLabel = (seconds) => {
   return `${minutes} min ${remainingSeconds} s`
 }
 const dateLabel = (value) => new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
+const loadTimerDraft = (key) => {
+  try {
+    const draft = JSON.parse(safeStorage.getItem(key) ?? '{}')
+    return { elapsedSeconds: Math.max(0, Math.min(86400, Number(draft.elapsedSeconds) || 0)), pagesRead: Math.max(0, Number(draft.pagesRead) || 0) }
+  } catch { return { elapsedSeconds: 0, pagesRead: 0 } }
+}
 
 export default function ReadingTimer({ book, onBookUpdated }) {
   const { user } = useAuth()
+  const draftKey = `coffee-and-candles:reading-session:${user.id}:${book.id}`
   const [sessions, setSessions] = useState([])
   const [available, setAvailable] = useState(null)
-  const [elapsedBeforeRun, setElapsedBeforeRun] = useState(0)
+  const [elapsedBeforeRun, setElapsedBeforeRun] = useState(() => loadTimerDraft(draftKey).elapsedSeconds)
   const [runningSince, setRunningSince] = useState(null)
   const [now, setNow] = useState(Date.now())
-  const [pagesRead, setPagesRead] = useState('0')
+  const [pagesRead, setPagesRead] = useState(() => String(loadTimerDraft(draftKey).pagesRead))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -48,6 +56,10 @@ export default function ReadingTimer({ book, onBookUpdated }) {
   }, [book.id, user.id])
 
   useEffect(() => {
+    safeStorage.setItem(draftKey, JSON.stringify({ elapsedSeconds: elapsed, pagesRead: Number(pagesRead) || 0 }))
+  }, [draftKey, elapsed, pagesRead])
+
+  useEffect(() => {
     if (!runningSince) return undefined
     const interval = window.setInterval(() => setNow(Date.now()), 1000)
     return () => window.clearInterval(interval)
@@ -63,7 +75,7 @@ export default function ReadingTimer({ book, onBookUpdated }) {
     setNotice('')
     setBusy(true)
     try {
-      if (book.status !== 'leyendo') {
+      if (book.status === 'quiero_leer') {
         const updated = await store.books.update(book.id, statusPatch(book, 'leyendo'))
         onBookUpdated(updated)
       }
@@ -132,7 +144,7 @@ export default function ReadingTimer({ book, onBookUpdated }) {
             {!runningSince && elapsed === 0 && <button type="button" className="button" disabled={available !== true || busy} onClick={start}>{busy ? 'Encendiendo…' : 'Encender la vela'}</button>}
             {runningSince && <button type="button" className="button button--secondary" disabled={busy} onClick={pause}>Pausar</button>}
             {!runningSince && elapsed > 0 && <button type="button" className="button button--secondary" disabled={busy} onClick={start}>Continuar</button>}
-            <button type="button" className="button button--ghost" disabled={available !== true || busy || elapsed < 1 || !supportsPages} onClick={saveSession}>{busy ? 'Guardando…' : 'Guardar sesión'}</button>
+            <button type="button" className="button button--ghost" disabled={available !== true || busy || elapsed < 1} onClick={saveSession}>{busy ? 'Guardando…' : 'Guardar sesión'}</button>
           </div>
           <label className="reading-timer__pages" htmlFor={`pages-read-${book.id}`}>Páginas avanzadas en esta sesión
             <input id={`pages-read-${book.id}`} type="number" min="0" max={maxPages} inputMode="numeric" value={pagesRead} disabled={!supportsPages || busy} onChange={(event) => updatePages(event.target.value)} />
