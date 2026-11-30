@@ -33,3 +33,18 @@
 ## 0.1.0
 
 Primera versión: biblioteca, búsqueda con Open Library, entradas privadas o públicas, perfil público, exportación y modo demo.
+
+## The Society — comunidad ampliada
+- Añadidos clubes de lectura con creación, listado y membresía.
+- Añadida correspondencia privada entre perfiles; las consultas Supabase quedan limitadas por RLS a emisor y destinatario.
+- Añadidos encuentros literarios con fecha, descripción y confirmación de asistencia.
+- Añadida navegación por pestañas y diseño adaptable para las nuevas secciones.
+- Nuevo script `supabase/community.sql`; ejecutar tras `schema.sql` y `social.sql`.
+
+## 2026-11-30 · Consolidación del sistema visual
+- Unificación de la biblioteca, ficha de libro, formularios, perfiles, búsqueda y comunidad bajo una misma identidad editorial cálida.
+- Jerarquía tipográfica y espaciado refinados; superficies, bordes, sombras y botones coherentes.
+- Estantería adaptable con tarjetas de lectura más claras y estados visuales consistentes.
+- Mejoras responsive para navegación, fichas, formularios y resultados de búsqueda.
+- Refuerzo de foco visible, contraste y respeto por `prefers-reduced-motion`.
+- Ajustes específicos para el tema oscuro y las pantallas de cuenta.

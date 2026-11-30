@@ -1,8 +1,8 @@
-# Marginalia
+# Coffee & Candles
 
 **Diario de lectura con perfil público opcional.** Guarda notas, citas y reseñas de cada libro que lees y publica solo lo que quieras compartir.
 
-![Portada de Marginalia](docs/img/landing.png)
+![Portada de Coffee & Candles](docs/img/landing.png)
 
 ## Qué hace
 
@@ -86,3 +86,19 @@ Mejoras previstas (importar JSON, etiquetas, estadísticas, clubes de lectura…
 - Datos de libros y portadas: [Open Library](https://openlibrary.org).
 - Tipografías: Literata y Schibsted Grotesk (Google Fonts, licencia OFL).
 - Licencia [MIT](LICENSE).
+
+## The Society: comunidad ampliada
+
+La sección `/sociedad` incorpora cuatro espacios: el feed social, clubes de lectura, correspondencia privada y encuentros literarios. Para habilitar estas funciones con cuentas reales de Supabase, ejecuta en SQL Editor, en este orden:
+
+1. `supabase/schema.sql`
+2. `supabase/social.sql`
+3. `supabase/community.sql`
+
+`community.sql` crea clubes y membresías, mensajes directos con lectura restringida a emisor y destinatario, encuentros y asistentes. Las políticas RLS deben permanecer activas. No publiques nunca la clave `service_role` en el frontend.
+
+En modo demo, los datos se almacenan en localStorage y no se sincronizan entre dispositivos ni representan una comunidad multiusuario real. Para probar mensajería entre usuarios distintos y colaboración real, configura un proyecto Supabase y crea cuentas separadas.
+
+## Dirección visual
+
+Coffee & Candles utiliza un lenguaje editorial inspirado en una librería-cafetería: papel marfil, tinta espresso, acentos de latón y luz de vela. La interfaz prioriza la lectura y la exploración, con una jerarquía tipográfica serif para el contenido literario y sans serif para navegación y controles. Biblioteca, fichas, perfiles y comunidad comparten componentes visuales, estados accesibles y adaptación móvil.

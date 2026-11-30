@@ -1,8 +1,8 @@
 {
-  "name": "marginalia",
+  "name": "coffee-and-candles",
   "private": true,
   "version": "0.2.0",
-  "description": "Diario de lectura: notas, citas y reseñas por libro, con perfil público opcional.",
+  "description": "Coffee & Candles: diario de lectura y comunidad literaria.",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -1,5 +1,5 @@
 -- =====================================================================
--- Marginalia · esquema de base de datos para Supabase (Postgres)
+-- Coffee & Candles · esquema de base de datos para Supabase (Postgres)
 -- Cómo usarlo: Supabase → SQL Editor → pegar todo → Run.
 -- Es idempotente en lo posible: puedes volver a ejecutarlo en un proyecto nuevo.
 -- =====================================================================
@@ -181,6 +181,7 @@ with (security_invoker = true) as
   join public.profiles p on p.id = e.user_id
   where e.visibility = 'publica';
 
+grant select on public.public_entries to anon, authenticated;
 
 -- ---------- Borrar mi cuenta ----------
 -- El usuario no puede borrarse a sí mismo desde el cliente, así que lo hace esta función
@@ -196,20 +197,3 @@ end $$;
 
 revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
-
--- ---------- Permisos de la API (grants) ----------
--- Supabase ya no da acceso automático a las tablas nuevas: hay que concederlo de forma explícita.
--- Primero se retira todo y luego se concede solo lo mínimo; las políticas RLS de arriba deciden
--- después qué filas puede tocar cada uno. Es seguro ejecutarlo en proyectos antiguos y nuevos.
-revoke all on table public.profiles, public.books, public.entries, public.public_entries from anon, authenticated;
-
-grant select on public.profiles       to anon, authenticated;
-grant update on public.profiles       to authenticated;
-
-grant select on public.books          to anon, authenticated;   -- anon solo verá libros con entradas públicas (RLS)
-grant insert, update, delete on public.books   to authenticated;
-
-grant select on public.entries        to anon, authenticated;   -- anon solo verá las públicas (RLS)
-grant insert, update, delete on public.entries to authenticated;
-
-grant select on public.public_entries to anon, authenticated;
