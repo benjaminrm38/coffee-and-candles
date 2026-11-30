@@ -1,5 +1,11 @@
 # Cambios
 
+## 2026-11-30 · Descubrimiento y hábitos
+- Nueva sección Descubrir con selecciones por género consultadas en Open Library y acción para guardar libros en la lista de lectura.
+- Resumen de lecturas del año, páginas anotadas y valoración media calculado desde la biblioteca, sin cambios de esquema.
+- Navegación y estados adaptables, incluida una explicación para la demo estática sin conexión.
+
+
 ## 0.2.0
 
 **Nuevo**

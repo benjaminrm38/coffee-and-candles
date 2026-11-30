@@ -7,6 +7,7 @@ import { isDemo, store } from '../data/index.js'
 import usePageTitle from '../hooks/usePageTitle.js'
 import { STATUSES, statusLabel } from '../lib/constants.js'
 import { booksReadInYear } from '../lib/readingStatus.js'
+import '../styles/reading-stats.css'
 
 export default function LibraryPage() {
   const { user, profile } = useAuth()
@@ -43,6 +44,9 @@ export default function LibraryPage() {
   const goal = profile?.readingGoal
   const readThisYear = booksReadInYear(books, year)
   const visible = filter === 'todos' ? books : books.filter((b) => b.status === filter)
+  const ratedBooks = books.filter((book) => Number(book.rating) > 0)
+  const averageRating = ratedBooks.length ? (ratedBooks.reduce((total, book) => total + Number(book.rating), 0) / ratedBooks.length).toFixed(1) : '—'
+  const pagesLogged = books.reduce((total, book) => total + (Number(book.currentPage) || 0), 0)
 
   async function loadDemo() {
     await store.seedDemo(user.id)
@@ -65,6 +69,13 @@ export default function LibraryPage() {
           {error}
         </p>
       )}
+
+      <section className="reading-stats" aria-label="Tus hábitos de lectura">
+        <div className="reading-stat"><span>En tu biblioteca</span><strong>{books.length}</strong></div>
+        <div className="reading-stat"><span>Leídos en {year}</span><strong>{readThisYear}</strong></div>
+        <div className="reading-stat"><span>Páginas anotadas</span><strong>{pagesLogged.toLocaleString('es-ES')}</strong></div>
+        <div className="reading-stat"><span>Valoración media</span><strong>{averageRating}</strong></div>
+      </section>
 
       {goal ? (
         <p className="goal">

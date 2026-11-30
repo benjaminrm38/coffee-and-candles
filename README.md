@@ -53,6 +53,13 @@ Abre la dirección que muestra la terminal, pulsa **Empezar mi diario**, escribe
 | `npm run test:db` | Prueba de integración contra Postgres con RLS (ver `scripts/db-test/README.md`) |
 | `npm run build:demo` | Demostración en un solo archivo (`dist-demo/index.html`) |
 
+## Descubrir y hábitos de lectura
+
+- **Descubrir** explora recomendaciones de Open Library por género y permite guardar cualquier título en «Quiero leer» sin salir de la experiencia.
+- **Hábitos** resume el progreso registrado en tu biblioteca: lecturas del año, páginas anotadas y valoración media. Las cifras se calculan a partir de tus propios libros; no se guardan datos nuevos.
+
+La vista de Descubrir usa Open Library en la aplicación normal. La compilación estática de demostración sigue funcionando sin red y muestra un aviso cuando las búsquedas externas están desactivadas.
+
 ## Estructura
 
 ```

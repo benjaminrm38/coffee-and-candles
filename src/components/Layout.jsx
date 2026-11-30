@@ -32,6 +32,7 @@ export default function Layout() {
             {user ? (
               <>
                 <NavLink to="/biblioteca">Biblioteca</NavLink>
+                <NavLink to="/descubrir">Descubrir</NavLink>
                 <NavLink to="/sociedad">The Society</NavLink>
                 <NavLink to="/buscar">Añadir libro</NavLink>
                 {profile && <NavLink to={`/u/${profile.username}`}>Mi perfil</NavLink>}

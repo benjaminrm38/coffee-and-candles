@@ -5,6 +5,7 @@ import { useAuth } from './context/AuthContext.jsx'
 import AuthPage from './pages/AuthPage.jsx'
 import BookPage from './pages/BookPage.jsx'
 import LandingPage from './pages/LandingPage.jsx'
+import DiscoverPage from './pages/DiscoverPage.jsx'
 import LibraryPage from './pages/LibraryPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
@@ -27,6 +28,7 @@ export default function App() {
         <Route path="u/:username" element={<ProfilePage />} />
         <Route element={<RequireAuth />}>
           <Route path="biblioteca" element={<LibraryPage />} />
+          <Route path="descubrir" element={<DiscoverPage />} />
           <Route path="sociedad" element={<SocietyPage />} />
           <Route path="buscar" element={<SearchPage />} />
           <Route path="libro/:bookId" element={<BookPage />} />
