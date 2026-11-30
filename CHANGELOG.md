@@ -1,11 +1,15 @@
 # Cambios
 
+## 2026-11-30 · Mejoras para clubes y comunidad
+- Añadida búsqueda de clubes por nombre, tema y lector fundador, con filtro entre todos los clubes y los círculos propios.
+- Simplificados los estados de participación y los mensajes de incorporación o salida del club.
+- Las acciones de The Society actualizan solo la sección afectada, reduciendo consultas innecesarias a Supabase.
+- Refuerzo de accesibilidad en acciones sociales, filtros y formularios; prevención de envíos duplicados y protección ante fechas inválidas.
+
 ## 2026-11-30 · Supabase como único modo de persistencia
 - Retirado el acceso sin cuenta y el almacenamiento local de la aplicación; autenticación y datos requieren Supabase.
 - Añadida una pantalla con instrucciones cuando faltan las variables de configuración.
 - Eliminadas las rutas de inicio con usuario de ejemplo y la compilación estática de demostración.
-
-s
 
 ## 2026-11-30 · Modo vela
 - Temporizador de lectura con pausa, continuación y registro de minutos por sesión.
