@@ -7,18 +7,23 @@ import { isDemo, store } from '../data/index.js'
 import usePageTitle from '../hooks/usePageTitle.js'
 import { STATUSES, statusLabel } from '../lib/constants.js'
 import { booksReadInYear } from '../lib/readingStatus.js'
+import { booksReadByMonth, readingStreak } from '../lib/readingInsights.js'
+import '../styles/reading-stats.css'
 
 export default function LibraryPage() {
   const { user, profile } = useAuth()
   usePageTitle('Tu biblioteca')
   const [books, setBooks] = useState([])
+  const [entries, setEntries] = useState([])
   const [filter, setFilter] = useState('todos')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   const load = useCallback(async () => {
     try {
-      setBooks(await store.books.list(user.id))
+      const [nextBooks, nextEntries] = await Promise.all([store.books.list(user.id), store.entries.listAll(user.id)])
+      setBooks(nextBooks)
+      setEntries(nextEntries)
       setError('')
     } catch (e) {
       setError(e.message)
@@ -43,6 +48,12 @@ export default function LibraryPage() {
   const goal = profile?.readingGoal
   const readThisYear = booksReadInYear(books, year)
   const visible = filter === 'todos' ? books : books.filter((b) => b.status === filter)
+  const ratedBooks = books.filter((book) => Number(book.rating) > 0)
+  const averageRating = ratedBooks.length ? (ratedBooks.reduce((total, book) => total + Number(book.rating), 0) / ratedBooks.length).toFixed(1) : '—'
+  const pagesRecorded = books.reduce((total, book) => total + (Number(book.currentPage) || 0), 0)
+  const monthlyReads = booksReadByMonth(books, year)
+  const busiestMonth = Math.max(1, ...monthlyReads.map((month) => month.count))
+  const streak = readingStreak(entries)
 
   async function loadDemo() {
     await store.seedDemo(user.id)
@@ -65,6 +76,31 @@ export default function LibraryPage() {
           {error}
         </p>
       )}
+
+      <section className="reading-stats" aria-label="Tus hábitos de lectura">
+        <div className="reading-stat"><span>En tu biblioteca</span><strong>{books.length}</strong></div>
+        <div className="reading-stat"><span>Leídos en {year}</span><strong>{readThisYear}</strong></div>
+        <div className="reading-stat"><span>Páginas registradas</span><strong>{pagesRecorded.toLocaleString('es-ES')}</strong></div>
+        <div className="reading-stat"><span>Valoración media</span><strong>{averageRating}</strong></div>
+        <div className="reading-stat"><span>Días seguidos</span><strong>{streak}</strong></div>
+      </section>
+
+      <section className="reading-monthly" aria-labelledby="reading-monthly-title">
+        <div className="reading-monthly__heading">
+          <div><p className="reading-monthly__eyebrow">EL AÑO EN LECTURAS</p><h2 id="reading-monthly-title">Libros terminados por mes</h2></div>
+          <span>{year}</span>
+        </div>
+        <ol className="reading-monthly__chart" aria-label={`Libros terminados por mes durante ${year}`}>
+          {monthlyReads.map((month) => (
+            <li className="reading-monthly__row" key={month.month} aria-label={`${month.label}: ${month.count} ${month.count === 1 ? 'libro' : 'libros'}`}>
+              <span className="reading-monthly__month">{month.label}</span>
+              <span className="reading-monthly__track" aria-hidden="true"><span style={{ width: `${(month.count / busiestMonth) * 100}%` }} /></span>
+              <strong className="reading-monthly__count">{month.count}</strong>
+            </li>
+          ))}
+        </ol>
+        <p className="reading-monthly__note">La racha cuenta días con al menos una entrada de diario; las notas y citas no suman días.</p>
+      </section>
 
       {goal ? (
         <p className="goal">

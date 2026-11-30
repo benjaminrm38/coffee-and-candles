@@ -8,6 +8,7 @@ function check(error) {
   if (!error) return
   if (error.code === '23505') throw new Error('Ese nombre de usuario ya está en uso. Prueba con otro.')
   if (error.message?.toLowerCase().includes('invalid login')) throw new Error('Correo o contraseña incorrectos.')
+  if (error.message?.toLowerCase().includes('password should be different')) throw new Error('La nueva contraseña debe ser distinta de la anterior.')
   throw new Error(error.message)
 }
 
@@ -89,6 +90,14 @@ export const supabaseStore = {
     },
     async signOut() {
       const { error } = await supabase.auth.signOut()
+      check(error)
+    },
+    async requestPasswordReset(email) {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/restablecer` })
+      check(error)
+    },
+    async updatePassword(password) {
+      const { error } = await supabase.auth.updateUser({ password })
       check(error)
     },
   },
