@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import BookCover from '../components/BookCover.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -19,18 +19,21 @@ export default function SearchPage() {
   const [manual, setManual] = useState({ title: '', author: '' })
   const controller = useRef(null)
 
+  useEffect(() => () => controller.current?.abort(), [])
+
   async function handleSearch(event) {
     event.preventDefault()
     controller.current?.abort()
-    controller.current = new AbortController()
+    const request = new AbortController()
+    controller.current = request
     setLoading(true)
     setError('')
     try {
-      setResults(await searchBooks(query, { signal: controller.current.signal }))
+      setResults(await searchBooks(query, { signal: request.signal }))
     } catch (e) {
-      if (e.name !== 'AbortError') setError(e.message || 'No se pudo buscar. Prueba a añadir el libro a mano.')
+      if (e.name !== 'AbortError' && controller.current === request) setError(e.message || 'No se pudo buscar. Prueba a añadir el libro a mano.')
     } finally {
-      setLoading(false)
+      if (controller.current === request) setLoading(false)
     }
   }
 
@@ -38,8 +41,10 @@ export default function SearchPage() {
     try {
       const saved = await store.books.add(user.id, { ...book, status })
       setAdded((prev) => ({ ...prev, [key]: saved.id }))
+      return saved
     } catch (e) {
       setError(e.message)
+      return null
     }
   }
 
@@ -47,12 +52,12 @@ export default function SearchPage() {
     event.preventDefault()
     if (!manual.title.trim()) return
     const key = 'manual'
-    await add(
+    const saved = await add(
       { title: manual.title.trim(), authors: manual.author.trim() ? [manual.author.trim()] : [] },
       'quiero_leer',
       key,
     )
-    setManual({ title: '', author: '' })
+    if (saved) setManual({ title: '', author: '' })
   }
 
   return (

@@ -105,7 +105,7 @@ export default function LibraryPage() {
             </li>
           ))}
         </ol>
-        <p className="reading-monthly__note">La racha cuenta días con al menos una entrada de diario; las notas y citas no suman días.</p>
+        <p className="reading-monthly__note">La racha cuenta los días con una entrada de diario o una sesión de lectura guardada.</p>
       </section>
 
       {goal ? (
