@@ -35,7 +35,7 @@ Configura primero las variables de Supabase. Sin ellas, la app muestra instrucci
 3. Ejecuta [`supabase/reading-sessions.sql`](supabase/reading-sessions.sql) después del esquema para habilitar y proteger el guardado del Modo vela.
 4. Copia `.env.example` como `.env.local` y rellena:
    - `VITE_SUPABASE_URL`: la URL de tu proyecto.
-   - `VITE_SUPABASE_ANON_KEY`: la clave `anon` / pública (en *Project Settings → API*; los nombres del menú pueden variar).
+   - `VITE_SUPABASE_ANON_KEY` o `VITE_SUPABASE_PUBLISHABLE_KEY`: la clave pública del cliente (en *Project Settings → API*). La app acepta cualquiera de las dos.
 5. Reinicia `npm run dev`.
 6. Ejecuta también [`supabase/profile-media.sql`](supabase/profile-media.sql) para añadir los campos de personalización y el bucket público de imágenes con políticas que limitan las subidas a la carpeta de cada usuario.
 7. En *Authentication* puedes desactivar la confirmación por correo mientras desarrollas, y añadir la URL de tu despliegue en la configuración de URLs.

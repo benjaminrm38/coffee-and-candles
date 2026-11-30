@@ -6,7 +6,7 @@
 
 1. Sube el repositorio a GitHub.
 2. En Vercel, **Add New → Project** e importa el repositorio. Detecta Vite sola.
-3. En *Environment Variables* añade `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
+3. En *Environment Variables* añade `VITE_SUPABASE_URL` y una clave pública: `VITE_SUPABASE_ANON_KEY` o `VITE_SUPABASE_PUBLISHABLE_KEY`.
 4. Despliega. `vercel.json` ya redirige todas las rutas a `index.html`.
 5. Vuelve a Supabase y añade la URL final en la configuración de URLs de *Authentication* (si no, los enlaces de confirmación por correo no te traerán de vuelta).
 
