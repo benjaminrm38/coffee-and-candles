@@ -353,7 +353,13 @@ export const supabaseStore = {
     },
     async createClub(userId, profile, data) {
       const { data: row, error } = await supabase.from('reading_clubs').insert({ owner_id:userId, name:String(data.name).trim(), description:String(data.description ?? '').trim(), owner_name:profile?.displayName || profile?.username || 'Lector' }).select().single(); check(error)
-      const joined = await supabase.from('club_members').insert({ club_id:row.id, user_id:userId }); check(joined.error); return { id:row.id, name:row.name, description:row.description }
+      const joined = await supabase.from('club_members').insert({ club_id:row.id, user_id:userId })
+      if (joined.error) {
+        // No dejes un club huérfano si falla la membresía inicial.
+        await supabase.from('reading_clubs').delete().eq('id', row.id).eq('owner_id', userId)
+        check(joined.error)
+      }
+      return { id:row.id, name:row.name, description:row.description }
     },
     async toggleClub(userId, clubId, joined) {
       const result = joined ? await supabase.from('club_members').delete().eq('club_id',clubId).eq('user_id',userId) : await supabase.from('club_members').insert({ club_id:clubId, user_id:userId }); check(result.error)
@@ -364,7 +370,13 @@ export const supabaseStore = {
     },
     async createEvent(userId, profile, data) {
       const { data: row, error } = await supabase.from('literary_events').insert({ creator_id:userId, title:String(data.title).trim(), description:String(data.description ?? '').trim(), starts_at:new Date(data.startsAt).toISOString(), creator_name:profile?.displayName || profile?.username || 'Lector' }).select().single(); check(error)
-      const joined = await supabase.from('event_attendees').insert({ event_id:row.id, user_id:userId }); check(joined.error); return { id:row.id, title:row.title, startsAt:row.starts_at }
+      const joined = await supabase.from('event_attendees').insert({ event_id:row.id, user_id:userId })
+      if (joined.error) {
+        // Elimina el evento recién creado si no se pudo registrar al creador.
+        await supabase.from('literary_events').delete().eq('id', row.id).eq('creator_id', userId)
+        check(joined.error)
+      }
+      return { id:row.id, title:row.title, startsAt:row.starts_at }
     },
     async toggleEvent(userId, eventId, attending) {
       const result = attending ? await supabase.from('event_attendees').delete().eq('event_id',eventId).eq('user_id',userId) : await supabase.from('event_attendees').insert({ event_id:eventId, user_id:userId }); check(result.error)
