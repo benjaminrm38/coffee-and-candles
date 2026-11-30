@@ -46,15 +46,11 @@ Los datos viven en Supabase, no en el contenedor. Programa una copia periódica 
 
 ## Lista de comprobación tras desplegar
 
-- [ ] La página carga y **no** muestra el aviso de «Modo demo».
+- [ ] La página carga después de configurar Supabase.
 - [ ] Puedes crear una cuenta, entrar y guardar una nota.
 - [ ] Una entrada publicada aparece en `/u/tu_usuario` y se ve sin iniciar sesión (prueba en una ventana privada).
 - [ ] Una entrada privada **no** aparece en el perfil público.
 - [ ] Recargar una ruta interna (por ejemplo `/biblioteca`) no da 404.
-
-## Demostración en un solo archivo
-
-`npm run build:demo` genera `dist-demo/index.html`: toda la app dentro de un único archivo, en modo demo, sin servidor ni base de datos (la navegación vive en memoria y la búsqueda en Open Library está desactivada). Sirve como enlace de demostración para tu portfolio o galería de Fiverr; se puede abrir incluso con doble clic.
 
 ## Estado de la verificación
 

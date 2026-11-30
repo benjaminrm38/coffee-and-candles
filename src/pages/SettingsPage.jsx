@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
-import { isDemo, store } from '../data/index.js'
+import { store } from '../data/index.js'
 import usePageTitle from '../hooks/usePageTitle.js'
-import { isStaticDemo } from '../lib/env.js'
 import { buildMarkdown, downloadFile } from '../lib/exportMarkdown.js'
 
 async function prepareProfileImage(file, kind) {
@@ -216,11 +215,7 @@ export default function SettingsPage() {
 
       <div className="form">
         <h2>Descarga tu diario</h2>
-        {isStaticDemo ? (
-          <p className="note">La descarga funciona en la versión instalada de Coffee & Candles, no en esta demostración.</p>
-        ) : (
-          <>
-            <p>Incluye todos tus libros y entradas, también las privadas. El archivo se genera en tu dispositivo.</p>
+        <p>Incluye todos tus libros y entradas, también las privadas. El archivo se genera en tu dispositivo.</p>
             <p className="empty__actions">
               <button type="button" className="button button--ghost" onClick={() => exportDiary('md')}>
                 Descargar en Markdown
@@ -229,16 +224,13 @@ export default function SettingsPage() {
                 Descargar en JSON
               </button>
             </p>
-          </>
-        )}
+
       </div>
 
       <div className="form danger-zone">
         <h2>Borrar mi cuenta</h2>
         <p>
-          {isDemo
-            ? 'Se borran todos los datos guardados en este navegador.'
-            : 'Se eliminan tu perfil, tus libros y todas tus entradas, públicas y privadas.'}{' '}
+          Se eliminan tu perfil, tus libros y todas tus entradas, públicas y privadas.{' '}
           No se puede deshacer.
         </p>
         <label className="field">

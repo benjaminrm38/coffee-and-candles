@@ -14,20 +14,19 @@
 - **Búsqueda de libros** con portadas gracias a [Open Library](https://openlibrary.org/developers/api) (sin clave de API).
 - **Exportación** de todo tu diario en Markdown o JSON, y **borrado de cuenta** con todos sus datos.
 - **Modo oscuro** automático o a elección, y accesible (0 problemas con axe-core).
-- **Modo demo**: sin configurar nada, la app funciona guardando los datos en el navegador.
 
 | Biblioteca | Libro (móvil) |
 | --- | --- |
 | ![Biblioteca](docs/img/biblioteca.png) | ![Libro en móvil](docs/img/libro-movil.png) |
 
-## Empezar en 2 minutos (modo demo)
+## Empezar
 
 ```bash
 npm install
 npm run dev
 ```
 
-Abre la dirección que muestra la terminal, pulsa **Empezar mi diario**, escribe cualquier correo y, en la biblioteca vacía, pulsa **Cargar libros de ejemplo**.
+Configura primero las variables de Supabase. Sin ellas, la app muestra instrucciones y no guarda datos localmente.
 
 ## Conectar una base de datos real (Supabase)
 
@@ -37,7 +36,7 @@ Abre la dirección que muestra la terminal, pulsa **Empezar mi diario**, escribe
 4. Copia `.env.example` como `.env.local` y rellena:
    - `VITE_SUPABASE_URL`: la URL de tu proyecto.
    - `VITE_SUPABASE_ANON_KEY`: la clave `anon` / pública (en *Project Settings → API*; los nombres del menú pueden variar).
-5. Reinicia `npm run dev`. El aviso amarillo de «Modo demo» desaparecerá.
+5. Reinicia `npm run dev`.
 6. Ejecuta también [`supabase/profile-media.sql`](supabase/profile-media.sql) para añadir los campos de personalización y el bucket público de imágenes con políticas que limitan las subidas a la carpeta de cada usuario.
 7. En *Authentication* puedes desactivar la confirmación por correo mientras desarrollas, y añadir la URL de tu despliegue en la configuración de URLs.
 
@@ -52,20 +51,19 @@ Abre la dirección que muestra la terminal, pulsa **Empezar mi diario**, escribe
 | `npm run preview` | Sirve la compilación para probarla |
 | `npm test` | Ejecuta las 32 pruebas (utilidades, almacén local y flujo completo de la interfaz) |
 | `npm run test:db` | Prueba de integración contra Postgres con RLS (ver `scripts/db-test/README.md`) |
-| `npm run build:demo` | Demostración en un solo archivo (`dist-demo/index.html`) |
 
 ## Descubrir y hábitos de lectura
 
 - **Descubrir** explora recomendaciones de Open Library por género y permite guardar cualquier título en «Quiero leer» sin salir de la experiencia.
 - **Hábitos** muestra libros terminados por mes, la racha de días con entradas de diario o sesiones de lectura, páginas registradas y valoración media. Las sesiones añaden minutos y páginas avanzadas al libro.
 
-La vista de Descubrir usa Open Library en la aplicación normal. La compilación estática de demostración sigue funcionando sin red y muestra un aviso cuando las búsquedas externas están desactivadas.
+Descubrir y la búsqueda utilizan Open Library y requieren conexión a internet.
 
 ## Estructura
 
 ```
 src/
-  data/         Capa de datos: localStore (demo) y supabaseStore, con la misma interfaz
+  data/         Capa de datos Supabase (Auth, RLS y persistencia)
   lib/          Open Library, exportación, calendario, sesiones y racha de lectura
   context/      Sesión y perfil (AuthContext)
   components/   Layout, EntryCard, EntryComposer, BookCover, RatingStars…
@@ -108,7 +106,7 @@ La sección `/sociedad` incorpora cuatro espacios: el feed social, clubes de lec
 
 `community.sql` crea clubes y membresías, mensajes directos con lectura restringida a emisor y destinatario, encuentros y asistentes. Las políticas RLS deben permanecer activas. No publiques nunca la clave `service_role` en el frontend.
 
-En modo demo, los datos se almacenan en localStorage y no se sincronizan entre dispositivos ni representan una comunidad multiusuario real. Para probar mensajería entre usuarios distintos y colaboración real, configura un proyecto Supabase y crea cuentas separadas.
+La aplicación requiere Supabase para autenticación, persistencia y funciones comunitarias. Sin credenciales muestra instrucciones de configuración.
 
 ## Dirección visual
 

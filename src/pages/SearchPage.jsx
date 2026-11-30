@@ -5,7 +5,6 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { store } from '../data/index.js'
 import usePageTitle from '../hooks/usePageTitle.js'
 import { STATUSES } from '../lib/constants.js'
-import { isStaticDemo } from '../lib/env.js'
 import { searchBooks } from '../lib/openLibrary.js'
 
 export default function SearchPage() {
@@ -66,14 +65,8 @@ export default function SearchPage() {
         <h1>Añadir un libro</h1>
       </header>
 
-      {isStaticDemo && (
-        <p className="note">
-          En esta demostración la búsqueda en Open Library está desactivada. En la versión instalada encontrarás
-          millones de libros con portada; aquí puedes añadir uno a mano.
-        </p>
-      )}
 
-      <form className="searchbar" onSubmit={handleSearch} role="search" hidden={isStaticDemo}>
+      <form className="searchbar" onSubmit={handleSearch} role="search">
         <label className="field field--grow">
           <span className="field__label">Título o autor</span>
           <input

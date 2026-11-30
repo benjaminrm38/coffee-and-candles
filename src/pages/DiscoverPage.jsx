@@ -4,7 +4,6 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { store } from '../data/index.js'
 import usePageTitle from '../hooks/usePageTitle.js'
 import { searchBooks } from '../lib/openLibrary.js'
-import { isStaticDemo } from '../lib/env.js'
 import '../styles/discover.css'
 
 const GENRES = [
@@ -29,7 +28,6 @@ export default function DiscoverPage() {
   const request = useRef(null)
 
   useEffect(() => {
-    if (isStaticDemo) return undefined
     request.current?.abort()
     const controller = new AbortController()
     request.current = controller
@@ -61,10 +59,6 @@ export default function DiscoverPage() {
         <p>Explora estanterías por género y guarda en tu biblioteca las historias que quieras encontrar después.</p>
       </header>
 
-      {isStaticDemo ? (
-        <p className="note" role="note">La demo estática funciona sin conexión; la exploración de Open Library está disponible en la aplicación normal.</p>
-      ) : (
-        <>
           <div className="discover-genres" role="group" aria-label="Explorar por género">
             {GENRES.map((item) => (
               <button key={item.label} type="button" className={genre.label === item.label ? 'is-active' : ''} aria-pressed={genre.label === item.label} onClick={() => setGenre(item)}>
@@ -84,8 +78,6 @@ export default function DiscoverPage() {
               })}
             </ul>
           </div>
-        </>
-      )}
       <p className="discover-credit">Catálogo y portadas: Open Library. Las recomendaciones cambian según los registros disponibles.</p>
     </section>
   )

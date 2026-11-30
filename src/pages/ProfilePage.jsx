@@ -4,7 +4,6 @@ import EntryCard from '../components/EntryCard.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { store } from '../data/index.js'
 import usePageTitle from '../hooks/usePageTitle.js'
-import { isStaticDemo } from '../lib/env.js'
 
 export default function ProfilePage() {
   const { username } = useParams()
@@ -78,11 +77,9 @@ export default function ProfilePage() {
         {profile.readerMood && <p className="profile-reader-mood"><span>Su ambiente lector</span>{profile.readerMood}</p>}
         {profile.favoriteGenres?.length > 0 && <div className="profile-public-genres" aria-label="Géneros favoritos">{profile.favoriteGenres.map((genre) => <span key={genre}>{genre}</span>)}</div>}
         <p className="profile-head__actions">
-          {!isStaticDemo && (
-            <button type="button" className="button button--ghost button--small" onClick={copyLink}>
-              {copied ? 'Enlace copiado' : 'Copiar enlace del perfil'}
-            </button>
-          )}
+          <button type="button" className="button button--ghost button--small" onClick={copyLink}>
+            {copied ? 'Enlace copiado' : 'Copiar enlace del perfil'}
+          </button>
           {isMine && <Link to="/ajustes">Personalizar perfil</Link>}
         </p>
       </header>

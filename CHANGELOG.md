@@ -1,5 +1,12 @@
 # Cambios
 
+## 2026-11-30 · Supabase como único modo de persistencia
+- Retirado el acceso sin cuenta y el almacenamiento local de la aplicación; autenticación y datos requieren Supabase.
+- Añadida una pantalla con instrucciones cuando faltan las variables de configuración.
+- Eliminadas las rutas de inicio con usuario de ejemplo y la compilación estática de demostración.
+
+s
+
 ## 2026-11-30 · Modo vela
 - Temporizador de lectura con pausa, continuación y registro de minutos por sesión.
 - Registro opcional de páginas avanzadas; actualiza el progreso del libro al guardar la sesión.
