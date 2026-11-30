@@ -279,6 +279,37 @@ export const supabaseStore = {
         : await supabase.from('social_follows').insert({ follower_id: userId, following_id: targetId })
       check(result.error)
     },
+    async listClubs(userId) {
+      const { data, error } = await supabase.from('reading_clubs').select('*,club_members(user_id)').order('created_at', { ascending: false }); check(error)
+      return (data ?? []).map((c) => ({ id:c.id, name:c.name, description:c.description, ownerId:c.owner_id, ownerName:c.owner_name, memberCount:c.club_members?.length ?? 0, joined:(c.club_members ?? []).some((m) => m.user_id === userId) }))
+    },
+    async createClub(userId, profile, data) {
+      const { data: row, error } = await supabase.from('reading_clubs').insert({ owner_id:userId, name:String(data.name).trim(), description:String(data.description ?? '').trim(), owner_name:profile?.displayName || profile?.username || 'Lector' }).select().single(); check(error)
+      const joined = await supabase.from('club_members').insert({ club_id:row.id, user_id:userId }); check(joined.error); return { id:row.id, name:row.name, description:row.description }
+    },
+    async toggleClub(userId, clubId, joined) {
+      const result = joined ? await supabase.from('club_members').delete().eq('club_id',clubId).eq('user_id',userId) : await supabase.from('club_members').insert({ club_id:clubId, user_id:userId }); check(result.error)
+    },
+    async listEvents(userId) {
+      const { data, error } = await supabase.from('literary_events').select('*,event_attendees(user_id)').order('starts_at'); check(error)
+      return (data ?? []).map((e) => ({ id:e.id, title:e.title, description:e.description, startsAt:e.starts_at, creatorName:e.creator_name, attendeeCount:e.event_attendees?.length ?? 0, attending:(e.event_attendees ?? []).some((a) => a.user_id === userId) }))
+    },
+    async createEvent(userId, profile, data) {
+      const { data: row, error } = await supabase.from('literary_events').insert({ creator_id:userId, title:String(data.title).trim(), description:String(data.description ?? '').trim(), starts_at:new Date(data.startsAt).toISOString(), creator_name:profile?.displayName || profile?.username || 'Lector' }).select().single(); check(error)
+      const joined = await supabase.from('event_attendees').insert({ event_id:row.id, user_id:userId }); check(joined.error); return { id:row.id, title:row.title, startsAt:row.starts_at }
+    },
+    async toggleEvent(userId, eventId, attending) {
+      const result = attending ? await supabase.from('event_attendees').delete().eq('event_id',eventId).eq('user_id',userId) : await supabase.from('event_attendees').insert({ event_id:eventId, user_id:userId }); check(result.error)
+    },
+    async inbox(userId) {
+      const { data, error } = await supabase.from('direct_messages').select('*').or(`sender_id.eq.${userId},recipient_id.eq.${userId}`).order('created_at'); check(error)
+      return (data ?? []).map((m) => ({ id:m.id, senderId:m.sender_id, recipientId:m.recipient_id, recipientUsername:m.recipient_username, senderName:m.sender_name, body:m.body, createdAt:m.created_at }))
+    },
+    async sendMessage(userId, profile, recipientUsername, body) {
+      const { data: recipient, error: profileError } = await supabase.from('profiles').select('id').eq('username',recipientUsername.trim().toLowerCase()).maybeSingle(); check(profileError)
+      if (!recipient || recipient.id === userId) throw new Error('No se encuentra ese lector.')
+      const { data, error } = await supabase.from('direct_messages').insert({ sender_id:userId, recipient_id:recipient.id, recipient_username:recipientUsername.trim().toLowerCase(), sender_name:profile?.displayName || profile?.username || 'Lector', body:String(body).trim() }).select().single(); check(error); return data
+    },
   },
 
   account: {

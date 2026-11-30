@@ -1,4 +1,4 @@
-# Marginalia en Fiverr
+# Coffee & Candles en Fiverr
 
 Cómo convertir este proyecto en servicios que se pueden vender. Los precios son **sugerencias** para un vendedor sin reseñas; ajústalos según veas la respuesta. Fiverr cobra una comisión sobre cada venta (alrededor del 20 %), así que cuéntala al fijar precios.
 

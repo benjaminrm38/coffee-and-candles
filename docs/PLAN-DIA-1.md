@@ -1,6 +1,6 @@
 # Plan del primer día (lunes 30 de noviembre)
 
-Objetivo del día: **tener Marginalia funcionando con base de datos real, subida a GitHub y desplegada**, y haber hecho **un cambio propio** para entender el código.
+Objetivo del día: **tener Coffee & Candles funcionando con base de datos real, subida a GitHub y desplegada**, y haber hecho **un cambio propio** para entender el código.
 
 ## Cuándo hacerlo
 
@@ -15,7 +15,7 @@ Si en clase estáis con React, puedes aprovechar el bloque 2 (recorrido del cód
 
 ### 1. Arrancar el proyecto (30 min)
 ```bash
-unzip marginalia.zip && cd marginalia
+unzip coffee-and-candles.zip && cd coffee-and-candles
 npm install
 npm test          # deben pasar las 32 pruebas (y 8 quedan omitidas: son las de base de datos)
 npm run dev       # modo demo
@@ -46,8 +46,8 @@ Crea dos cuentas (una en ventana normal y otra en privada) y comprueba:
 ```bash
 git init -b main
 git add .
-git commit -m "feat: estructura inicial de Marginalia"
-git remote add origin https://github.com/TU_USUARIO/marginalia.git
+git commit -m "feat: estructura inicial de Coffee & Candles"
+git remote add origin https://github.com/TU_USUARIO/coffee-and-candles.git
 git push -u origin main
 ```
 Comprueba que **`.env.local` no se ha subido** (está en `.gitignore`). Después:

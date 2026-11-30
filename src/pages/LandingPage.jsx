@@ -18,28 +18,30 @@ export default function LandingPage() {
   return (
     <>
       <section className="hero">
+        <div className="hero__candle" aria-hidden="true"><span /></div>
         <div className="hero__copy">
-          <h1>Lo que lees, con tus propias palabras</h1>
+          <p className="hero__eyebrow">COFFEE · CANDLES · LITERATURE</p>
+          <h1>Un refugio cálido para las historias que te acompañan</h1>
           <p className="hero__lead">
-            Marginalia es un diario de lectura. Anota ideas, guarda citas y escribe reseñas de cada libro. Todo es
-            privado hasta que tú decides publicarlo.
+            Entre el aroma del café y la luz de una vela, guarda tus lecturas, escribe lo que despiertan en ti y comparte tus hallazgos con otros lectores. Tu rincón literario, a tu propio ritmo.
           </p>
           <p className="hero__actions">
             <Link className="button button--large" to="/entrar">
-              Empezar mi diario
+              Entrar en mi refugio
             </Link>
             {isDemo && (
               <button type="button" className="button button--large button--ghost" onClick={tryDemo}>
-                Probar con libros de ejemplo
+                Explorar la biblioteca
               </button>
             )}
           </p>
         </div>
 
-        <figure className="sample" aria-label="Ejemplo de una página de Marginalia">
+        <figure className="sample" aria-label="Una página del diario Coffee & Candles">
           <div className="sample__head">
+            <span className="sample__ornament" aria-hidden="true">✦</span>
             <strong>Don Quijote de la Mancha</strong>
-            <span>Miguel de Cervantes</span>
+            <span>Miguel de Cervantes · una lectura junto al fuego</span>
           </div>
           <div className="entry">
             <div className="entry__margin">
@@ -68,6 +70,8 @@ export default function LandingPage() {
           </div>
         </figure>
       </section>
+
+      <section className="brand-manifesto" aria-label="La filosofía de Coffee & Candles"><span>✦ &nbsp; UN LUGAR ENTRE PÁGINAS &nbsp; ✦</span><p>Prepara tu café. Enciende una vela. Vuelve a ese mundo que solo existe cuando lees.</p></section>
 
       <section className="features" aria-label="Qué puedes hacer">
         <div>

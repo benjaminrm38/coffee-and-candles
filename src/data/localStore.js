@@ -5,8 +5,10 @@ import { safeStorage } from '../lib/safeStorage.js'
 import { newId, normalizePage, normalizeRating, slugifyUsername } from '../lib/utils.js'
 import { DEMO_BOOKS } from './demoSeed.js'
 
-const DB_KEY = 'marginalia:v1'
-const SESSION_KEY = 'marginalia:session'
+const DB_KEY = 'coffee-and-candles:v1'
+const LEGACY_DB_KEY = 'marginalia:v1' // Se conserva para migrar datos de versiones anteriores.
+const SESSION_KEY = 'coffee-and-candles:session'
+const LEGACY_SESSION_KEY = 'marginalia:session'
 const LOCAL_ID = 'local-user'
 const listeners = new Set()
 
@@ -15,7 +17,8 @@ const now = () => new Date().toISOString()
 
 function readDb() {
   try {
-    const parsed = JSON.parse(storage().getItem(DB_KEY) ?? '{}')
+    const raw = storage().getItem(DB_KEY) ?? storage().getItem(LEGACY_DB_KEY) ?? '{}'
+    const parsed = JSON.parse(raw)
     return { profile: null, books: [], entries: [], ...parsed }
   } catch {
     return { profile: null, books: [], entries: [] }
@@ -25,7 +28,7 @@ const writeDb = (db) => storage().setItem(DB_KEY, JSON.stringify(db))
 
 function readSession() {
   try {
-    return JSON.parse(storage().getItem(SESSION_KEY) ?? 'null')
+    return JSON.parse(storage().getItem(SESSION_KEY) ?? storage().getItem(LEGACY_SESSION_KEY) ?? 'null')
   } catch {
     return null
   }
@@ -293,6 +296,43 @@ export const localStore = {
       const index = db.socialFollows.findIndex((f) => f.followerId === userId && f.followingId === targetId)
       if (index >= 0) db.socialFollows.splice(index, 1); else db.socialFollows.push({ followerId: userId, followingId: targetId })
       writeDb(db)
+    },
+    async listClubs(userId) {
+      const db = readDb(); db.clubs ??= []; db.clubMembers ??= []
+      return db.clubs.map((club) => ({ ...club, memberCount: db.clubMembers.filter((m) => m.clubId === club.id).length, joined: db.clubMembers.some((m) => m.clubId === club.id && m.userId === userId) }))
+    },
+    async createClub(userId, profile, data) {
+      const name = String(data.name ?? '').trim(); if (!name) throw new Error('Pon un nombre al club.')
+      const db = readDb(); db.clubs ??= []; db.clubMembers ??= []
+      const club = { id: newId(), name: name.slice(0, 70), description: String(data.description ?? '').trim().slice(0, 360), createdAt: now(), ownerId: userId, ownerName: profile?.displayName || profile?.username || 'Lector' }
+      db.clubs.unshift(club); db.clubMembers.push({ clubId: club.id, userId }); writeDb(db); return club
+    },
+    async toggleClub(userId, clubId) {
+      const db = readDb(); db.clubMembers ??= []; const i = db.clubMembers.findIndex((m) => m.clubId === clubId && m.userId === userId)
+      if (i >= 0) db.clubMembers.splice(i, 1); else db.clubMembers.push({ clubId, userId }); writeDb(db)
+    },
+    async listEvents(userId) {
+      const db = readDb(); db.literaryEvents ??= []; db.eventAttendees ??= []
+      return db.literaryEvents.slice().sort((a,b) => a.startsAt.localeCompare(b.startsAt)).map((event) => ({ ...event, attendeeCount: db.eventAttendees.filter((x) => x.eventId === event.id).length, attending: db.eventAttendees.some((x) => x.eventId === event.id && x.userId === userId) }))
+    },
+    async createEvent(userId, profile, data) {
+      const title = String(data.title ?? '').trim(); if (!title || !data.startsAt) throw new Error('Indica un título y una fecha para el encuentro.')
+      const db = readDb(); db.literaryEvents ??= []; db.eventAttendees ??= []
+      const event = { id: newId(), title: title.slice(0, 90), description: String(data.description ?? '').trim().slice(0, 500), startsAt: new Date(data.startsAt).toISOString(), creatorId: userId, creatorName: profile?.displayName || profile?.username || 'Lector' }
+      db.literaryEvents.push(event); db.eventAttendees.push({ eventId: event.id, userId }); writeDb(db); return event
+    },
+    async toggleEvent(userId, eventId) {
+      const db = readDb(); db.eventAttendees ??= []; const i = db.eventAttendees.findIndex((x) => x.eventId === eventId && x.userId === userId)
+      if (i >= 0) db.eventAttendees.splice(i, 1); else db.eventAttendees.push({ eventId, userId }); writeDb(db)
+    },
+    async inbox(userId) {
+      const db = readDb(); return (db.directMessages ?? []).filter((m) => m.senderId === userId || m.recipientId === userId).sort((a,b) => a.createdAt.localeCompare(b.createdAt))
+    },
+    async sendMessage(userId, profile, recipientUsername, body) {
+      const text = String(body ?? '').trim(); if (!text) throw new Error('Escribe un mensaje.')
+      const db = readDb(); const recipient = db.profiles?.find((p) => p.username === recipientUsername) || (db.profile?.username === recipientUsername ? db.profile : null)
+      if (!recipient || recipient.id === userId) throw new Error('No se encuentra ese lector. En modo demo solo puedes escribir a perfiles disponibles en este navegador.')
+      db.directMessages ??= []; const message = { id: newId(), senderId: userId, senderName: profile?.displayName || profile?.username || 'Lector', recipientId: recipient.id, recipientUsername, body: text.slice(0, 1000), createdAt: now() }; db.directMessages.push(message); writeDb(db); return message
     },
   },
 

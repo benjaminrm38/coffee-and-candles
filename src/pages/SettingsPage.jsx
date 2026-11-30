@@ -48,9 +48,9 @@ export default function SettingsPage() {
   async function exportDiary(format) {
     const [books, entries] = await Promise.all([store.books.list(user.id), store.entries.listAll(user.id)])
     if (format === 'json') {
-      downloadFile('marginalia.json', JSON.stringify({ profile, books, entries }, null, 2), 'application/json')
+      downloadFile('coffee-and-candles.json', JSON.stringify({ profile, books, entries }, null, 2), 'application/json')
     } else {
-      downloadFile('marginalia.md', buildMarkdown({ profile, books, entries }), 'text/markdown')
+      downloadFile('coffee-and-candles.md', buildMarkdown({ profile, books, entries }), 'text/markdown')
     }
   }
 
@@ -112,7 +112,7 @@ export default function SettingsPage() {
       <div className="form">
         <h2>Descarga tu diario</h2>
         {isStaticDemo ? (
-          <p className="note">La descarga funciona en la versión instalada de Marginalia, no en esta demostración.</p>
+          <p className="note">La descarga funciona en la versión instalada de Coffee & Candles, no en esta demostración.</p>
         ) : (
           <>
             <p>Incluye todos tus libros y entradas, también las privadas. El archivo se genera en tu dispositivo.</p>

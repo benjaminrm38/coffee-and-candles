@@ -24,9 +24,9 @@ export default function Layout() {
           </p>
         )}
         <div className="topbar">
-          <Link to="/" className="brand" aria-label="Marginalia, inicio">
-            <span className="brand__rule" aria-hidden="true" />
-            Marginalia
+          <Link to="/" className="brand" aria-label="Coffee & Candles, inicio">
+            <span className="brand__seal" aria-hidden="true"><span>☕</span><i>✦</i></span>
+            <span className="brand__name">Coffee <em>&</em> Candles</span>
           </Link>
           <nav className="topbar__nav" aria-label="Principal">
             {user ? (
@@ -50,7 +50,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <footer className="footer">
-        <p>Marginalia · proyecto de código abierto. Los datos de libros vienen de Open Library.</p>
+        <p>Coffee & Candles · un refugio para lectores. Libros de Open Library.</p>
         <p>
           <button type="button" className="link-button" onClick={next} aria-label={`Tema ${theme}. Pulsa para cambiarlo`}>
             Tema: {theme}
