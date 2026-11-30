@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx'
 import usePageTitle from '../hooks/usePageTitle.js'
 
 export default function AuthPage() {
-  const { user, isDemo, signIn, signUp } = useAuth()
+  const { user, isDemo, signIn, signUp, requestPasswordReset } = useAuth()
   usePageTitle('Entrar')
   const navigate = useNavigate()
   const location = useLocation()
@@ -14,9 +14,22 @@ export default function AuthPage() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
+  const [resetSent, setResetSent] = useState(false)
   const target = location.state?.from ?? '/biblioteca'
 
   if (user) return <Navigate to={target} replace />
+
+  async function sendResetLink() {
+    setError('')
+    setNotice('')
+    if (!email.trim()) { setError('Escribe tu correo electrónico para enviarte el enlace.'); return }
+    setBusy(true)
+    try {
+      await requestPasswordReset(email.trim())
+      setResetSent(true)
+      setNotice('Si existe una cuenta asociada, recibirás un enlace para crear una nueva contraseña.')
+    } catch (e) { setError(e.message) } finally { setBusy(false) }
+  }
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -85,6 +98,7 @@ export default function AuthPage() {
           {busy ? 'Un momento…' : mode === 'signup' ? 'Crear cuenta' : 'Entrar'}
         </button>
       </form>
+      {!isDemo && mode === 'login' && <p><button type="button" className="link-button" onClick={sendResetLink} disabled={busy || resetSent}>¿Has olvidado tu contraseña?</button></p>}
       <p>
         {mode === 'signup' ? '¿Ya tienes cuenta? ' : '¿Todavía no tienes cuenta? '}
         <button type="button" className="link-button" onClick={() => setMode(mode === 'signup' ? 'login' : 'signup')}>
