@@ -56,7 +56,7 @@ Abre la dirección que muestra la terminal, pulsa **Empezar mi diario**, escribe
 ## Descubrir y hábitos de lectura
 
 - **Descubrir** explora recomendaciones de Open Library por género y permite guardar cualquier título en «Quiero leer» sin salir de la experiencia.
-- **Hábitos** resume el progreso registrado en tu biblioteca: lecturas del año, páginas registradas y valoración media. Las cifras se calculan a partir de tus propios libros; no se guardan datos nuevos.
+- **Hábitos** muestra libros terminados por mes, la racha de días con entradas de diario, páginas registradas y valoración media. La racha se calcula con entradas ya existentes y no cuenta notas ni citas.
 
 La vista de Descubrir usa Open Library en la aplicación normal. La compilación estática de demostración sigue funcionando sin red y muestra un aviso cuando las búsquedas externas están desactivadas.
 
@@ -65,6 +65,7 @@ La vista de Descubrir usa Open Library en la aplicación normal. La compilación
 ```
 src/
   data/         Capa de datos: localStore (demo) y supabaseStore, con la misma interfaz
+  lib/          Utilidades puras para calendario y racha de lectura
   lib/          Utilidades puras: Open Library, exportación, constantes
   context/      Sesión y perfil (AuthContext)
   components/   Layout, EntryCard, EntryComposer, BookCover, RatingStars…

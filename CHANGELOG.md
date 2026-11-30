@@ -1,5 +1,11 @@
 # Cambios
 
+## 2026-11-30 · Estadísticas y racha
+- Desglose mensual de libros terminados durante el año seleccionado.
+- Racha de lectura calculada con días que contienen al menos una entrada de tipo diario; notas y citas quedan fuera.
+- Pruebas para meses vacíos, fechas inválidas, rachas vigentes y entradas de otros tipos.
+- Cálculos locales sin cambios en el esquema de Supabase ni pérdida de compatibilidad con el modo demo.
+
 ## 2026-11-30 · Descubrimiento y hábitos
 - Nueva sección Descubrir con selecciones por género consultadas en Open Library y acción para guardar libros en la lista de lectura.
 - Resumen de lecturas del año, páginas anotadas y valoración media calculado desde la biblioteca, sin cambios de esquema.

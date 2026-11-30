@@ -4,3 +4,22 @@
 .reading-stat strong{display:block;margin-top:.2rem;color:var(--tinta);font:600 clamp(1.3rem,2vw,1.8rem) var(--font-text)}
 :root[data-theme='dark'] .reading-stat{background:#30241d;border-color:#574434}
 @media(max-width:600px){.reading-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}.reading-stat{padding:.8rem}}
+
+.reading-stats{grid-template-columns:repeat(5,minmax(0,1fr))}
+.reading-stat{min-height:5.3rem}
+.reading-monthly{margin:1.5rem 0 2rem;padding:clamp(1rem,3vw,1.5rem);border:1px solid var(--linea);background:var(--superficie)}
+.reading-monthly__heading{display:flex;justify-content:space-between;align-items:end;gap:1rem;padding-bottom:.8rem;border-bottom:1px solid var(--linea)}
+.reading-monthly__heading h2{margin:.15rem 0 0;font-size:1.35rem}
+.reading-monthly__heading>span{color:var(--grafito);font:600 .9rem var(--font-ui)}
+.reading-monthly__eyebrow{margin:0;color:#a78651;font:600 .68rem var(--font-ui);letter-spacing:.14em;text-transform:uppercase}
+.reading-monthly__chart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(1rem,5vw,4rem);margin:1rem 0 0;padding:0;list-style:none}
+.reading-monthly__row{display:grid;grid-template-columns:3.3rem minmax(0,1fr) 1.6rem;align-items:center;gap:.65rem;min-height:2rem}
+.reading-monthly__month{color:var(--grafito);font:500 .78rem var(--font-ui);text-transform:capitalize}
+.reading-monthly__track{display:block;height:.55rem;overflow:hidden;border-radius:999px;background:color-mix(in srgb,var(--linea) 60%,transparent)}
+.reading-monthly__track>span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#76513a,#b18d58);transition:width .35s ease}
+.reading-monthly__count{text-align:right;color:var(--tinta);font:600 .78rem var(--font-ui)}
+.reading-monthly__note{margin:.8rem 0 0;color:var(--grafito);font:.72rem var(--font-ui)}
+:root[data-theme='dark'] .reading-monthly{background:#30241d;border-color:#574434}
+@media(max-width:800px){.reading-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.reading-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.reading-monthly__chart{grid-template-columns:1fr}.reading-monthly__row{min-height:2.25rem}}
+@media(prefers-reduced-motion:reduce){.reading-monthly__track>span{transition:none}}
