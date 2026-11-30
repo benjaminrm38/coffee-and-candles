@@ -43,7 +43,7 @@ async function enter(email) {
   const db = readDb()
   if (!db.profile) {
     const name = clean.split('@')[0]
-    db.profile = { id: LOCAL_ID, username: slugifyUsername(name), displayName: name, bio: '', readingGoal: null }
+    db.profile = { id: LOCAL_ID, username: slugifyUsername(name), displayName: name, bio: '', readingGoal: null, avatarUrl: null, coverUrl: null, favoriteQuote: '', accent: 'brass', favoriteGenres: [], readerMood: '', featuredBookIds: [] }
     writeDb(db)
   }
   emit(session)
@@ -89,15 +89,39 @@ export const localStore = {
       if (patch.displayName !== undefined) next.displayName = patch.displayName.trim().slice(0, 60)
       if (patch.bio !== undefined) next.bio = patch.bio.trim().slice(0, 280)
       if (patch.readingGoal !== undefined) next.readingGoal = normalizeGoal(patch.readingGoal)
+      for (const key of ['avatarUrl', 'coverUrl', 'favoriteQuote', 'accent', 'readerMood']) {
+        if (patch[key] !== undefined) next[key] = key === 'favoriteQuote' ? String(patch[key] ?? '').trim().slice(0, 180) : patch[key]
+      }
+      if (patch.favoriteGenres !== undefined) next.favoriteGenres = Array.isArray(patch.favoriteGenres) ? patch.favoriteGenres.slice(0, 8) : []
+      if (patch.featuredBookIds !== undefined) next.featuredBookIds = Array.isArray(patch.featuredBookIds) ? patch.featuredBookIds.slice(0, 6) : []
       db.profile = next
       writeDb(db)
       return next
+    },
+    async uploadImage(_userId, blob, kind = 'avatar') {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(reader.result)
+        reader.onerror = () => reject(new Error('No se pudo leer la imagen.'))
+        reader.readAsDataURL(blob)
+      })
+      const db = readDb()
+      db.profile = { ...db.profile, [kind === 'cover' ? 'coverUrl' : 'avatarUrl']: dataUrl }
+      writeDb(db)
+      return db.profile
+    },
+    async removeImage(_userId, kind = 'avatar') {
+      return this.update(_userId, { [kind === 'cover' ? 'coverUrl' : 'avatarUrl']: null })
     },
   },
 
   books: {
     async list() {
       return readDb().books.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    },
+    async listFeatured(userId, ids = []) {
+      const wanted = new Set(ids)
+      return readDb().books.filter((book) => book.userId === userId && wanted.has(book.id))
     },
     async get(id) {
       return readDb().books.find((b) => b.id === id) ?? null

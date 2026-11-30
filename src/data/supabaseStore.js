@@ -13,7 +13,7 @@ function check(error) {
 
 const toSession = (session) => (session?.user ? { user: { id: session.user.id, email: session.user.email } } : null)
 
-const toProfile = (r) => (r ? { id: r.id, username: r.username, displayName: r.display_name ?? '', bio: r.bio ?? '', readingGoal: r.reading_goal ?? null } : null)
+const toProfile = (r) => (r ? { id: r.id, username: r.username, displayName: r.display_name ?? '', bio: r.bio ?? '', readingGoal: r.reading_goal ?? null, avatarUrl: r.avatar_url ?? null, coverUrl: r.cover_url ?? null, favoriteQuote: r.favorite_quote ?? '', accent: r.accent ?? 'brass', favoriteGenres: r.favorite_genres ?? [], readerMood: r.reader_mood ?? '', featuredBookIds: r.featured_book_ids ?? [] } : null)
 
 const toBook = (r) => ({
   id: r.id,
@@ -110,9 +110,31 @@ export const supabaseStore = {
       if (patch.displayName !== undefined) row.display_name = patch.displayName.trim().slice(0, 60)
       if (patch.bio !== undefined) row.bio = patch.bio.trim().slice(0, 280)
       if (patch.readingGoal !== undefined) row.reading_goal = normalizeGoal(patch.readingGoal)
+      if (patch.avatarUrl !== undefined) row.avatar_url = patch.avatarUrl
+      if (patch.coverUrl !== undefined) row.cover_url = patch.coverUrl
+      if (patch.favoriteQuote !== undefined) row.favorite_quote = String(patch.favoriteQuote ?? '').trim().slice(0, 180)
+      if (patch.accent !== undefined && ['brass', 'wine', 'moss', 'blue'].includes(patch.accent)) row.accent = patch.accent
+      if (patch.favoriteGenres !== undefined) row.favorite_genres = patch.favoriteGenres.slice(0, 8)
+      if (patch.readerMood !== undefined) row.reader_mood = String(patch.readerMood ?? '').slice(0, 80)
+      if (patch.featuredBookIds !== undefined) row.featured_book_ids = patch.featuredBookIds.slice(0, 6)
       const { data, error } = await supabase.from('profiles').update(row).eq('id', userId).select().single()
       check(error)
       return toProfile(data)
+    },
+    async uploadImage(userId, blob, kind = 'avatar') {
+      const path = `${userId}/${kind}.webp`
+      const { error: uploadError } = await supabase.storage.from('avatars').upload(path, blob, { upsert: true, contentType: 'image/webp', cacheControl: '3600' })
+      check(uploadError)
+      const { data } = supabase.storage.from('avatars').getPublicUrl(path)
+      const field = kind === 'cover' ? 'coverUrl' : 'avatarUrl'
+      return this.update(userId, { [field]: `${data.publicUrl}?v=${Date.now()}` })
+    },
+    async removeImage(userId, kind = 'avatar') {
+      const path = `${userId}/${kind}.webp`
+      const { error: removeError } = await supabase.storage.from('avatars').remove([path])
+      check(removeError)
+      const field = kind === 'cover' ? 'coverUrl' : 'avatarUrl'
+      return this.update(userId, { [field]: null })
     },
   },
 
@@ -125,6 +147,13 @@ export const supabaseStore = {
         .order('created_at', { ascending: false })
       check(error)
       return data.map(toBook)
+    },
+    async listFeatured(userId, ids = []) {
+      if (!ids.length) return []
+      const { data, error } = await supabase.from('books').select('*').eq('user_id', userId).in('id', ids)
+      check(error)
+      const byId = new Map(data.map((row) => [row.id, toBook(row)]))
+      return ids.map((id) => byId.get(id)).filter(Boolean)
     },
     async get(id) {
       const { data, error } = await supabase.from('books').select('*').eq('id', id).maybeSingle()

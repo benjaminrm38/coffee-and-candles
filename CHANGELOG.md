@@ -48,3 +48,8 @@ Primera versión: biblioteca, búsqueda con Open Library, entradas privadas o p�
 - Mejoras responsive para navegación, fichas, formularios y resultados de búsqueda.
 - Refuerzo de foco visible, contraste y respeto por `prefers-reduced-motion`.
 - Ajustes específicos para el tema oscuro y las pantallas de cuenta.
+
+## Perfil literario personalizable
+- Añadidos ambiente lector, géneros favoritos y una selección pública de hasta seis libros.
+- La estantería destacada solo muestra los libros elegidos expresamente por el propietario; los demás permanecen fuera del perfil público.
+- Añadida persistencia compatible con el modo local y Supabase. La migración `supabase/profile-media.sql` incorpora las columnas necesarias.

@@ -11,6 +11,7 @@ export default function ProfilePage() {
   const { profile: me } = useAuth()
   const [profile, setProfile] = useState(null)
   const [entries, setEntries] = useState([])
+  const [featuredBooks, setFeaturedBooks] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
@@ -20,10 +21,12 @@ export default function ProfilePage() {
     let active = true
     setLoading(true)
     Promise.all([store.profiles.getByUsername(username), store.publicFeed.listByUsername(username)])
-      .then(([p, feed]) => {
+      .then(async ([p, feed]) => {
         if (!active) return
         setProfile(p)
         setEntries(feed)
+        const shelf = p?.featuredBookIds?.length ? await store.books.listFeatured(p.id, p.featuredBookIds) : []
+        if (active) setFeaturedBooks(shelf)
       })
       .catch((e) => active && setError(e.message))
       .finally(() => active && setLoading(false))
@@ -60,18 +63,27 @@ export default function ProfilePage() {
   const isMine = me?.username === profile.username
 
   return (
-    <section className="page">
+    <section className={`page profile-page profile-page--${profile.accent || 'brass'}`}>
       <header className="profile-head">
-        <h1>{profile.displayName || profile.username}</h1>
-        <p className="profile-head__user">@{profile.username}</p>
+        <div className="profile-head__cover" style={profile.coverUrl ? { backgroundImage: `linear-gradient(90deg, #1d140ecc, #1d140e22), url(${profile.coverUrl})` } : undefined} />
+        <div className="profile-head__identity">
+          <div className="profile-avatar">{profile.avatarUrl ? <img src={profile.avatarUrl} alt={`Foto de ${profile.displayName || profile.username}`} /> : <span>{(profile.displayName || profile.username).slice(0, 1).toUpperCase()}</span>}</div>
+          <div className="profile-head__titles">
+            <h1>{profile.displayName || profile.username}</h1>
+            <p className="profile-head__user">@{profile.username}</p>
+          </div>
+        </div>
         {profile.bio && <p className="profile-head__bio">{profile.bio}</p>}
+        {profile.favoriteQuote && <blockquote className="profile-head__quote">“{profile.favoriteQuote}”</blockquote>}
+        {profile.readerMood && <p className="profile-reader-mood"><span>Su ambiente lector</span>{profile.readerMood}</p>}
+        {profile.favoriteGenres?.length > 0 && <div className="profile-public-genres" aria-label="Géneros favoritos">{profile.favoriteGenres.map((genre) => <span key={genre}>{genre}</span>)}</div>}
         <p className="profile-head__actions">
           {!isStaticDemo && (
             <button type="button" className="button button--ghost button--small" onClick={copyLink}>
               {copied ? 'Enlace copiado' : 'Copiar enlace del perfil'}
             </button>
           )}
-          {isMine && <Link to="/ajustes">Editar perfil</Link>}
+          {isMine && <Link to="/ajustes">Personalizar perfil</Link>}
         </p>
       </header>
 
@@ -81,6 +93,7 @@ export default function ProfilePage() {
         </p>
       )}
 
+      {featuredBooks.length > 0 && <section className="profile-featured-shelf"><div className="profile-section-heading"><span>UNA SELECCIÓN PERSONAL</span><h2>Libros que me acompañan</h2></div><div className="profile-featured-shelf__grid">{featuredBooks.map((book) => <article className="profile-featured-book" key={book.id}>{book.coverUrl ? <img src={book.coverUrl} alt={`Portada de ${book.title}`} /> : <div className="profile-featured-book__placeholder">✦</div>}<div><h3>{book.title}</h3><p>{book.authors?.join(', ')}</p></div></article>)}</div></section>}
       {entries.length === 0 ? (
         <div className="empty">
           <h2>Todavía no hay nada público</h2>

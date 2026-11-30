@@ -10,7 +10,7 @@
 - **Meta anual** de libros leídos, con contador.
 - **Cuatro tipos de entrada** por libro: nota, cita (con página), reseña y diario de lectura. Se pueden editar.
 - **Privado por defecto.** Cada entrada nace en «Solo yo» y se publica con un clic.
-- **Perfil público** en `/u/tu_usuario`, con tus entradas públicas agrupadas por libro.
+- **Perfil público personalizable** en `/u/tu_usuario`, con foto de perfil, portada, biografía, cita favorita, color de identidad y tus entradas públicas agrupadas por libro.
 - **Búsqueda de libros** con portadas gracias a [Open Library](https://openlibrary.org/developers/api) (sin clave de API).
 - **Exportación** de todo tu diario en Markdown o JSON, y **borrado de cuenta** con todos sus datos.
 - **Modo oscuro** automático o a elección, y accesible (0 problemas con axe-core).
@@ -37,7 +37,8 @@ Abre la dirección que muestra la terminal, pulsa **Empezar mi diario**, escribe
    - `VITE_SUPABASE_URL`: la URL de tu proyecto.
    - `VITE_SUPABASE_ANON_KEY`: la clave `anon` / pública (en *Project Settings → API*; los nombres del menú pueden variar).
 4. Reinicia `npm run dev`. El aviso amarillo de «Modo demo» desaparecerá.
-5. En *Authentication* puedes desactivar la confirmación por correo mientras desarrollas, y añadir la URL de tu despliegue en la configuración de URLs.
+5. Ejecuta también [`supabase/profile-media.sql`](supabase/profile-media.sql) para añadir los campos de personalización y el bucket público de imágenes con políticas que limitan las subidas a la carpeta de cada usuario.
+6. En *Authentication* puedes desactivar la confirmación por correo mientras desarrollas, y añadir la URL de tu despliegue en la configuración de URLs.
 
 > **Nunca** pongas la clave `service_role` en el frontend. La clave `anon` es pública por diseño: la seguridad real la imponen las políticas RLS del esquema.
 
@@ -94,6 +95,7 @@ La sección `/sociedad` incorpora cuatro espacios: el feed social, clubes de lec
 1. `supabase/schema.sql`
 2. `supabase/social.sql`
 3. `supabase/community.sql`
+4. `supabase/profile-media.sql` (foto, portada y personalización del perfil)
 
 `community.sql` crea clubes y membresías, mensajes directos con lectura restringida a emisor y destinatario, encuentros y asistentes. Las políticas RLS deben permanecer activas. No publiques nunca la clave `service_role` en el frontend.
 
