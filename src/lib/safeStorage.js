@@ -4,24 +4,28 @@ const memory = new Map()
 
 export const safeStorage = {
   getItem(key) {
+    if (memory.has(key)) return memory.get(key)
     try {
       return globalThis.localStorage.getItem(key)
     } catch {
-      return memory.get(key) ?? null
+      return null
     }
   },
   setItem(key, value) {
+    const normalized = String(value)
     try {
-      globalThis.localStorage.setItem(key, String(value))
+      globalThis.localStorage.setItem(key, normalized)
+      memory.delete(key)
     } catch {
-      memory.set(key, String(value))
+      memory.set(key, normalized)
     }
   },
   removeItem(key) {
+    memory.delete(key)
     try {
       globalThis.localStorage.removeItem(key)
     } catch {
-      memory.delete(key)
+      // La copia temporal también se ha eliminado; no queda nada más que limpiar.
     }
   },
 }
