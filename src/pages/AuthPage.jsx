@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx'
 import usePageTitle from '../hooks/usePageTitle.js'
 
 export default function AuthPage() {
-  const { user, isDemo, signIn, signUp, requestPasswordReset } = useAuth()
+  const { user, signIn, signUp, requestPasswordReset } = useAuth()
   usePageTitle('Entrar')
   const navigate = useNavigate()
   const location = useLocation()
@@ -35,7 +35,7 @@ export default function AuthPage() {
     event.preventDefault()
     setError('')
     setNotice('')
-    if (!isDemo && password.length < 8) {
+    if (password.length < 8) {
       setError('La contraseña debe tener al menos 8 caracteres.')
       return
     }
@@ -62,17 +62,12 @@ export default function AuthPage() {
   return (
     <section className="page page--narrow">
       <h1>{mode === 'signup' ? 'Crea tu diario' : 'Entra en tu diario'}</h1>
-      {isDemo && (
-        <p className="note">
-          Estás en modo demo: escribe cualquier correo y no hace falta contraseña. Todo se guarda en este navegador.
-        </p>
-      )}
       <form className="form" onSubmit={handleSubmit}>
         <label className="field">
           <span className="field__label">Correo electrónico</span>
           <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
-        {!isDemo && (
+        {(
           <label className="field">
             <span className="field__label">Contraseña (8 caracteres como mínimo)</span>
             <input
@@ -98,7 +93,7 @@ export default function AuthPage() {
           {busy ? 'Un momento…' : mode === 'signup' ? 'Crear cuenta' : 'Entrar'}
         </button>
       </form>
-      {!isDemo && mode === 'login' && <p><button type="button" className="link-button" onClick={sendResetLink} disabled={busy || resetSent}>¿Has olvidado tu contraseña?</button></p>}
+      {mode === 'login' && <p><button type="button" className="link-button" onClick={sendResetLink} disabled={busy || resetSent}>¿Has olvidado tu contraseña?</button></p>}
       <p>
         {mode === 'signup' ? '¿Ya tienes cuenta? ' : '¿Todavía no tienes cuenta? '}
         <button type="button" className="link-button" onClick={() => setMode(mode === 'signup' ? 'login' : 'signup')}>

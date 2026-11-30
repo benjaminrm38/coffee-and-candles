@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { isSupabaseConfigured } from './lib/supabase.js'
 import Layout from './components/Layout.jsx'
 import RequireAuth from './components/RequireAuth.jsx'
 import { useAuth } from './context/AuthContext.jsx'
@@ -21,6 +22,9 @@ function Home() {
 }
 
 export default function App() {
+  if (!isSupabaseConfigured) {
+    return <main className="page page--narrow"><h1>Conecta tu proyecto de Supabase</h1><p>Para usar Coffee &amp; Candles, configura <code>VITE_SUPABASE_URL</code> y <code>VITE_SUPABASE_ANON_KEY</code> en <code>.env.local</code> y reinicia la aplicación.</p><p>Si aún no has preparado la base de datos, sigue la guía de despliegue y ejecuta las migraciones SQL del directorio <code>supabase/</code>.</p></main>
+  }
   return (
     <Routes>
       <Route element={<Layout />}>

@@ -5,7 +5,7 @@ import usePageTitle from '../hooks/usePageTitle.js'
 
 /** Destino del enlace del correo de «He olvidado mi contraseña». Supabase abre la sesión al llegar. */
 export default function ResetPasswordPage() {
-  const { user, loading, isDemo, updatePassword } = useAuth()
+  const { user, loading, updatePassword } = useAuth()
   const navigate = useNavigate()
   usePageTitle('Nueva contraseña')
   const [password, setPassword] = useState('')
@@ -31,14 +31,12 @@ export default function ResetPasswordPage() {
 
   if (loading) return <p className="status-line">Cargando…</p>
 
-  if (isDemo || !user) {
+  if (!user) {
     return (
       <section className="page page--narrow">
         <h1>Nueva contraseña</h1>
         <p>
-          {isDemo
-            ? 'En el modo demo no hay contraseñas.'
-            : 'Para cambiar tu contraseña abre el enlace que te enviamos por correo. Si ha caducado, pide uno nuevo.'}
+          Para cambiar tu contraseña abre el enlace que te enviamos por correo. Si ha caducado, pide uno nuevo.
         </p>
         <p>
           <Link to="/entrar">Ir a entrar</Link>

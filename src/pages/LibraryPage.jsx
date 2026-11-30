@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import BookCover from '../components/BookCover.jsx'
 import RatingStars from '../components/RatingStars.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
-import { isDemo, store } from '../data/index.js'
+import { store } from '../data/index.js'
 import usePageTitle from '../hooks/usePageTitle.js'
 import { STATUSES, statusLabel } from '../lib/constants.js'
 import { booksReadInYear } from '../lib/readingStatus.js'
@@ -58,11 +58,6 @@ export default function LibraryPage() {
   const monthlyReads = booksReadByMonth(books, year)
   const busiestMonth = Math.max(1, ...monthlyReads.map((month) => month.count))
   const streak = readingStreak(entries, new Date(), readingSessions)
-
-  async function loadDemo() {
-    await store.seedDemo(user.id)
-    await load()
-  }
 
   if (loading) return <p className="status-line">Cargando tu biblioteca…</p>
 
@@ -125,11 +120,6 @@ export default function LibraryPage() {
             <Link className="button" to="/buscar">
               Buscar mi primer libro
             </Link>
-            {isDemo && (
-              <button type="button" className="button button--ghost" onClick={loadDemo}>
-                Cargar libros de ejemplo
-              </button>
-            )}
           </p>
         </div>
       ) : (

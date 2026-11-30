@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { isDemo, store } from '../data/index.js'
+import { store } from '../data/index.js'
+import { isSupabaseConfigured } from '../lib/supabase.js'
 
 const AuthContext = createContext(null)
 
@@ -10,6 +11,7 @@ export function AuthProvider({ children }) {
   const userId = session?.user?.id ?? null
 
   useEffect(() => {
+    if (!isSupabaseConfigured) { setLoading(false); return undefined }
     let active = true
     store.auth
       .getSession()
@@ -49,7 +51,7 @@ export function AuthProvider({ children }) {
   const updatePassword = useCallback((password) => store.auth.updatePassword(password), [])
 
   const value = useMemo(
-    () => ({ session, user: session?.user ?? null, profile, setProfile, loading, isDemo, signIn, signUp, signOut, requestPasswordReset, updatePassword }),
+    () => ({ session, user: session?.user ?? null, profile, setProfile, loading, signIn, signUp, signOut, requestPasswordReset, updatePassword }),
     [session, profile, loading, signIn, signUp, signOut, requestPasswordReset, updatePassword],
   )
 

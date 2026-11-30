@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext.jsx'
 import useTheme from '../hooks/useTheme.js'
 
 export default function Layout() {
-  const { user, profile, isDemo, signOut } = useAuth()
+  const { user, profile, signOut } = useAuth()
   const navigate = useNavigate()
   const { theme, next } = useTheme()
 
@@ -18,11 +18,6 @@ export default function Layout() {
         Saltar al contenido
       </a>
       <header>
-        {isDemo && (
-          <p className="demo-banner" role="note">
-            Modo demo: tus datos se guardan solo en este navegador.
-          </p>
-        )}
         <div className="topbar">
           <Link to="/" className="brand" aria-label="Coffee & Candles, inicio">
             <span className="brand__seal" aria-hidden="true"><span>☕</span><i>✦</i></span>

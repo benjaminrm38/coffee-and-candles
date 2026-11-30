@@ -1,19 +1,8 @@
-import { Link, useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext.jsx'
-import { isDemo, store } from '../data/index.js'
+import { Link } from 'react-router-dom'
 import usePageTitle from '../hooks/usePageTitle.js'
 
 export default function LandingPage() {
-  const { signIn } = useAuth()
-  const navigate = useNavigate()
   usePageTitle()
-
-  async function tryDemo() {
-    // Primero se crean los libros y después se inicia sesión: al entrar, la biblioteca ya los encuentra.
-    await store.seedDemo()
-    await signIn('lector@ejemplo.com')
-    navigate('/biblioteca')
-  }
 
   return (
     <>
@@ -29,11 +18,6 @@ export default function LandingPage() {
             <Link className="button button--large" to="/entrar">
               Entrar en mi refugio
             </Link>
-            {isDemo && (
-              <button type="button" className="button button--large button--ghost" onClick={tryDemo}>
-                Explorar la biblioteca
-              </button>
-            )}
           </p>
         </div>
 
