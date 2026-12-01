@@ -7,7 +7,7 @@ import { searchBooks } from '../lib/openLibrary.js'
 import { GENRE_GROUPS } from '../lib/discoverGenres.js'
 import '../styles/discover.css'
 
-remove legacy genre listexport default function DiscoverPage() {
+export default function DiscoverPage() {
   const { user } = useAuth()
   usePageTitle('Descubrir lecturas')
   const [family, setFamily] = useState(GENRE_GROUPS[0])
