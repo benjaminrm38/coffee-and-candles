@@ -14,6 +14,7 @@
 - **Búsqueda de libros** con portadas gracias a [Open Library](https://openlibrary.org/developers/api) (sin clave de API).
 - **Exportación** de todo tu diario en Markdown o JSON, y **borrado de cuenta** con todos sus datos.
 - **Modo oscuro** automático o a elección, y accesible (0 problemas con axe-core).
+- **Página pública de seguridad y confianza** (`/seguridad`) con alcance de las políticas de acceso, uso de datos, controles de despliegue, pruebas disponibles y vías de reporte.
 
 | Biblioteca | Libro (móvil) |
 | --- | --- |

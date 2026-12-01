@@ -1,5 +1,10 @@
 # Cambios
 
+## 2026-12-01 · Seguridad y confianza
+- Añadida una página pública que documenta acceso, tratamiento de datos, controles de despliegue, pruebas disponibles y vías de contacto con enlaces a sus fuentes.
+- Declarados los límites de las pruebas, las certificaciones no documentadas y los datos de despliegue que faltan.
+- Corregida la guía de seguridad para describir las cabeceras realmente presentes y no afirmar que existe una CSP.
+
 ## 2026-12-01 · Nuevas estanterías en Descubrir
 - Ampliadas las recomendaciones a más de 40 géneros y subgéneros, organizados por familias para facilitar la exploración.
 - Añadidas estanterías de dark romance, thriller psicológico, misterio, fantasía, ciencia ficción, distopía, cyberpunk, gótico, terror, aventura, narrativa y más.
