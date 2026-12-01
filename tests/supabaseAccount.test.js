@@ -43,7 +43,7 @@ describe('supabaseStore.account.remove', () => {
 
   it('detiene el borrado de la cuenta si falla la retirada de imágenes', async () => {
     supabaseMocks.removeImages.mockResolvedValue({ error: { message: 'storage unavailable' } })
-    await expect(supabaseStore.account.remove()).rejects.toThrow('storage unavailable')
+    await expect(supabaseStore.account.remove('reader-123')).rejects.toThrow('storage unavailable')
     expect(supabaseMocks.rpc).not.toHaveBeenCalled()
   })
 })

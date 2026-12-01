@@ -143,7 +143,8 @@ describe.skipIf(!URL_BASE)('supabaseStore contra Postgres + RLS', () => {
   it('borrar la cuenta elimina perfil y datos, y un anónimo no puede usar la función', async () => {
     use(asUser(undefined, 'anon'))
     await expect(store.account.remove()).rejects.toThrow()
-    await expect(state.client.rpc('delete_my_account')).rejects.toThrow()
+    const { error: anonDeleteError } = await state.client.rpc('delete_my_account')
+    expect(anonDeleteError).toBeTruthy()
     use(asUser(BEN))
     await store.books.add(BEN, { title: 'Libro de Ben' })
     const { error: deleteError } = await state.client.rpc('delete_my_account')
