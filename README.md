@@ -54,7 +54,7 @@ Configura primero las variables de Supabase. Sin ellas, la app muestra instrucci
 
 ## Descubrir y hábitos de lectura
 
-- **Descubrir** explora recomendaciones de Open Library por género y permite guardar cualquier título en «Quiero leer» sin salir de la experiencia.
+- **Descubrir** explora más de 40 géneros y subgéneros de Open Library, organizados en familias literarias como romance, fantasía, misterio, thriller, ciencia ficción, gótico, terror, aventura y narrativa. Puedes guardar títulos en «Quiero leer» sin salir de la experiencia.
 - **Hábitos** muestra libros terminados por mes, la racha de días con entradas de diario o sesiones de lectura, páginas registradas y valoración media. Las sesiones añaden minutos y páginas avanzadas al libro.
 
 Descubrir y la búsqueda utilizan Open Library y requieren conexión a internet.

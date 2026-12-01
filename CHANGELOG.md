@@ -1,5 +1,10 @@
 # Cambios
 
+## 2026-12-01 · Nuevas estanterías en Descubrir
+- Ampliadas las recomendaciones a más de 40 géneros y subgéneros, organizados por familias para facilitar la exploración.
+- Añadidas estanterías de dark romance, thriller psicológico, misterio, fantasía, ciencia ficción, distopía, cyberpunk, gótico, terror, aventura, narrativa y más.
+- Evitados envíos duplicados al guardar el mismo título en la biblioteca y mejorados los estados accesibles de los filtros.
+
 ## 2026-11-30 · Mejoras para clubes y comunidad
 - Añadida búsqueda de clubes por nombre, tema y lector fundador, con filtro entre todos los clubes y los círculos propios.
 - Simplificados los estados de participación y los mensajes de incorporación o salida del club.

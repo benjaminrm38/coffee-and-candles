@@ -4,27 +4,19 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { store } from '../data/index.js'
 import usePageTitle from '../hooks/usePageTitle.js'
 import { searchBooks } from '../lib/openLibrary.js'
+import { GENRE_GROUPS } from '../lib/discoverGenres.js'
 import '../styles/discover.css'
 
-const GENRES = [
-  { label: 'Gótico', subject: 'gothic fiction', note: 'Mansiones, secretos y sombras' },
-  { label: 'Fantasía', subject: 'fantasy fiction', note: 'Otros mundos y antiguas leyendas' },
-  { label: 'Misterio', subject: 'detective and mystery stories', note: 'Pistas entre las páginas' },
-  { label: 'Clásicos', subject: 'classical literature', note: 'Voces que atraviesan el tiempo' },
-  { label: 'Romance', subject: 'love stories', note: 'Pasiones y encuentros' },
-  { label: 'Terror', subject: 'horror tales', note: 'Historias para leer a la luz de una vela' },
-  { label: 'Filosofía', subject: 'philosophy', note: 'Ideas para llevar a los márgenes' },
-  { label: 'Poesía', subject: 'poetry', note: 'Palabras medidas y mundos enteros' },
-]
-
-export default function DiscoverPage() {
+remove legacy genre listexport default function DiscoverPage() {
   const { user } = useAuth()
   usePageTitle('Descubrir lecturas')
-  const [genre, setGenre] = useState(GENRES[0])
+  const [family, setFamily] = useState(GENRE_GROUPS[0])
+  const [genre, setGenre] = useState(GENRE_GROUPS[0].genres[0])
   const [books, setBooks] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [saved, setSaved] = useState({})
+  const [saving, setSaving] = useState({})
   const request = useRef(null)
 
   useEffect(() => {
@@ -43,11 +35,17 @@ export default function DiscoverPage() {
   }, [genre])
 
   async function saveBook(book) {
+    const key = book.olKey || book.title
+    if (saved[key] || saving[key]) return
+    setSaving((previous) => ({ ...previous, [key]: true }))
+    setError('')
     try {
       const result = await store.books.add(user.id, { ...book, status: 'quiero_leer' })
-      setSaved((previous) => ({ ...previous, [book.olKey || book.title]: result.id }))
+      setSaved((previous) => ({ ...previous, [key]: result.id }))
     } catch (reason) {
       setError(reason.message || 'No se pudo guardar el libro.')
+    } finally {
+      setSaving((previous) => ({ ...previous, [key]: false }))
     }
   }
 
@@ -59,8 +57,16 @@ export default function DiscoverPage() {
         <p>Explora estanterías por género y guarda en tu biblioteca las historias que quieras encontrar después.</p>
       </header>
 
-          <div className="discover-genres" role="group" aria-label="Explorar por género">
-            {GENRES.map((item) => (
+          <nav className="discover-families" aria-label="Familias literarias">
+            {GENRE_GROUPS.map((item) => (
+              <button key={item.label} type="button" className={family.label === item.label ? 'is-active' : ''} aria-pressed={family.label === item.label} onClick={() => { setFamily(item); setGenre(item.genres[0]) }}>
+                {item.label}
+              </button>
+            ))}
+          </nav>
+          <p className="discover-family-note">{family.note}</p>
+          <div className="discover-genres" role="group" aria-label={`Subgéneros de ${family.label}`}>
+            {family.genres.map((item) => (
               <button key={item.label} type="button" className={genre.label === item.label ? 'is-active' : ''} aria-pressed={genre.label === item.label} onClick={() => setGenre(item)}>
                 <span>{item.label}</span><small>{item.note}</small>
               </button>
@@ -74,7 +80,7 @@ export default function DiscoverPage() {
             <ul className="discover-grid">
               {books.map((book) => {
                 const key = book.olKey || book.title
-                return <li className="discover-card" key={key}><BookCover book={book} /><div className="discover-card__details"><h3>{book.title}</h3><p>{book.authors.join(', ') || 'Autoría no disponible'}{book.year ? ` · ${book.year}` : ''}</p>{saved[key] ? <p role="status">Guardado en tu lista de lectura.</p> : <button type="button" className="button button--small" onClick={() => saveBook(book)}>＋ Quiero leerlo</button>}</div></li>
+                return <li className="discover-card" key={key}><BookCover book={book} /><div className="discover-card__details"><h3>{book.title}</h3><p>{book.authors.join(', ') || 'Autoría no disponible'}{book.year ? ` · ${book.year}` : ''}</p>{saved[key] ? <p role="status">Guardado en tu lista de lectura.</p> : <button type="button" className="button button--small" disabled={saving[key]} onClick={() => saveBook(book)}>{saving[key] ? 'Guardando…' : '＋ Quiero leerlo'}</button>}</div></li>
               })}
             </ul>
           </div>

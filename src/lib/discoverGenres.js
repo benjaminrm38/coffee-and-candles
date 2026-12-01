@@ -1,0 +1,86 @@
+export const GENRE_GROUPS = [
+  {
+    label: 'Gótico y oscuro',
+    note: 'Sombras, secretos y mundos inquietantes',
+    genres: [
+      { label: 'Gótico', subject: 'gothic fiction', note: 'Mansiones, secretos y sombras' },
+      { label: 'Terror', subject: 'horror fiction', note: 'Historias a la luz de una vela' },
+      { label: 'Dark academia', subject: 'dark academia', note: 'Bibliotecas, obsesiones y misterio' },
+      { label: 'Fantasía oscura', subject: 'dark fantasy', note: 'Magia en mundos sombríos' },
+      { label: 'Horror folklórico', subject: 'folk horror', note: 'Ritos y leyendas antiguas' },
+      { label: 'Vampiros', subject: 'vampire fiction', note: 'Criaturas de la noche' },
+    ],
+  },
+  {
+    label: 'Romance',
+    note: 'Pasiones intensas, mágicas y prohibidas',
+    genres: [
+      { label: 'Dark romance', subject: 'dark romance', note: 'Amores intensos y atmósferas oscuras' },
+      { label: 'Romantasy', subject: 'romantic fantasy', note: 'Romance entre magia y leyendas' },
+      { label: 'Romance paranormal', subject: 'paranormal romance', note: 'Pasiones fuera de lo ordinario' },
+      { label: 'Romance histórico', subject: 'historical romance', note: 'Amores en otros tiempos' },
+      { label: 'Suspense romántico', subject: 'romantic suspense', note: 'Pasión al borde del peligro' },
+      { label: 'Romance contemporáneo', subject: 'love stories', note: 'Encuentros en el mundo actual' },
+    ],
+  },
+  {
+    label: 'Misterio y thriller',
+    note: 'Pistas, giros y secretos por resolver',
+    genres: [
+      { label: 'Thriller', subject: 'thriller fiction', note: 'Ritmo y tensión hasta el final' },
+      { label: 'Thriller psicológico', subject: 'psychological thriller', note: 'Nada es lo que parece' },
+      { label: 'Misterio detectivesco', subject: 'detective and mystery stories', note: 'Sigue las pistas' },
+      { label: 'Misterio acogedor', subject: 'cozy mysteries', note: 'Un enigma entre tazas de té' },
+      { label: 'Crimen y noir', subject: 'crime fiction', note: 'Casos, sombras y detectives' },
+      { label: 'Thriller legal', subject: 'legal thriller', note: 'Secretos en la sala del juicio' },
+    ],
+  },
+  {
+    label: 'Fantasía',
+    note: 'Otros mundos, mitos y posibilidades',
+    genres: [
+      { label: 'Fantasía épica', subject: 'epic fantasy', note: 'Grandes viajes y antiguas profecías' },
+      { label: 'Fantasía clásica', subject: 'fantasy fiction', note: 'Magia y criaturas extraordinarias' },
+      { label: 'Fantasía urbana', subject: 'urban fantasy', note: 'Lo fantástico tras la vida cotidiana' },
+      { label: 'Fantasía mitológica', subject: 'mythological fantasy', note: 'Dioses, héroes y leyendas' },
+      { label: 'Cuentos de hadas', subject: 'fairy tales', note: 'Reinos encantados y hechizos' },
+      { label: 'Realismo mágico', subject: 'magical realism', note: 'Lo extraordinario en lo cotidiano' },
+    ],
+  },
+  {
+    label: 'Ciencia ficción',
+    note: 'Futuros posibles y mundos por descubrir',
+    genres: [
+      { label: 'Ciencia ficción', subject: 'science fiction', note: 'Ideas que cambian el universo' },
+      { label: 'Distopía', subject: 'dystopian fiction', note: 'Mañanas que inquietan' },
+      { label: 'Space opera', subject: 'space opera', note: 'Aventuras a escala galáctica' },
+      { label: 'Cyberpunk', subject: 'cyberpunk', note: 'Alta tecnología, bajos fondos' },
+      { label: 'Viajes en el tiempo', subject: 'time travel fiction', note: 'El pasado y el futuro se cruzan' },
+      { label: 'Ficción climática', subject: 'climate fiction', note: 'Historias de un planeta cambiante' },
+    ],
+  },
+  {
+    label: 'Histórica y aventura',
+    note: 'Viajes, épocas y grandes travesías',
+    genres: [
+      { label: 'Ficción histórica', subject: 'historical fiction', note: 'Vidas entre distintas épocas' },
+      { label: 'Aventuras', subject: 'adventure stories', note: 'Viajes y hallazgos inesperados' },
+      { label: 'Historia alternativa', subject: 'alternate history', note: '¿Y si el pasado hubiera sido distinto?' },
+      { label: 'Aventuras marítimas', subject: 'sea stories', note: 'Travesías en alta mar' },
+      { label: 'Western', subject: 'westerns', note: 'Fronteras y horizontes lejanos' },
+      { label: 'Novela bélica', subject: 'war fiction', note: 'Historias marcadas por la guerra' },
+    ],
+  },
+  {
+    label: 'Literaria y juvenil',
+    note: 'Voces, ideas y clásicos para releer',
+    genres: [
+      { label: 'Ficción contemporánea', subject: 'contemporary fiction', note: 'Historias del presente' },
+      { label: 'Narrativa literaria', subject: 'literary fiction', note: 'Voces y personajes inolvidables' },
+      { label: 'Clásicos', subject: 'classical literature', note: 'Libros que atraviesan el tiempo' },
+      { label: 'Poesía', subject: 'poetry', note: 'Palabras medidas y mundos enteros' },
+      { label: 'Filosofía', subject: 'philosophy', note: 'Ideas para llevar a los márgenes' },
+      { label: 'Juvenil', subject: 'young adult fiction', note: 'Nuevos mundos y primeras veces' },
+    ],
+  },
+]

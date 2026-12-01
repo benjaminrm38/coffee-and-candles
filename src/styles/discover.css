@@ -18,3 +18,15 @@
 @media(max-width:850px){.discover-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.discover-genres{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:560px){.discover-grid{grid-template-columns:1fr}.discover-genres{grid-template-columns:repeat(2,minmax(0,1fr))}.discover-card{padding:.75rem}.discover-hero{padding:1.5rem}.discover-shelf__heading{align-items:start;flex-direction:column;gap:.35rem}}
 @media(prefers-reduced-motion:reduce){.discover-genres button{transition:none}.discover-genres button:hover{transform:none}}
+
+.discover-families{display:flex;gap:.45rem;overflow-x:auto;padding:.2rem .1rem .55rem;scroll-snap-type:x proximity;scrollbar-width:thin}
+.discover-families button{flex:0 0 auto;min-height:2.7rem;padding:.55rem .85rem;border:1px solid var(--linea);border-radius:999px;background:var(--superficie);color:var(--grafito);cursor:pointer;font:600 .78rem var(--font-ui);scroll-snap-align:start}
+.discover-families button:hover,.discover-families button:focus-visible{border-color:#ad8a55;color:var(--tinta)}
+.discover-families button.is-active{border-color:#9a7545;background:#3a281e;color:#f5e8d4}
+.discover-families button:focus-visible,.discover-genres button:focus-visible{outline:3px solid var(--subrayador);outline-offset:2px}
+.discover-family-note{margin:-.2rem 0 .6rem;color:var(--grafito);font:.8rem var(--font-ui)}
+.discover-genres{grid-template-columns:repeat(3,minmax(0,1fr))}
+.discover-card__details .button:disabled{cursor:wait;opacity:.7}
+:root[data-theme='dark'] .discover-families button.is-active{background:#594532;color:#fff4e3}
+@media(max-width:850px){.discover-genres{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.discover-genres{grid-template-columns:repeat(2,minmax(0,1fr))}.discover-families{margin-inline:-.2rem}}
