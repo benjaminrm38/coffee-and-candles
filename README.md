@@ -33,13 +33,14 @@ Configura primero las variables de Supabase. Sin ellas, la app muestra instrucci
 
 1. Crea un proyecto gratuito en [supabase.com](https://supabase.com).
 2. En el **SQL Editor**, pega y ejecuta [`supabase/schema.sql`](supabase/schema.sql) para crear las tablas principales, las reglas de seguridad (RLS) y la vista pública.
-3. Ejecuta [`supabase/reading-sessions.sql`](supabase/reading-sessions.sql) después del esquema para habilitar y proteger el guardado del Modo vela.
-4. Copia `.env.example` como `.env.local` y rellena:
+3. Ejecuta [`supabase/security-hardening.sql`](supabase/security-hardening.sql) después del esquema. Es idempotente y también debe aplicarse a proyectos existentes para fijar el `search_path` de los disparadores y retirar su acceso RPC directo.
+4. Ejecuta [`supabase/reading-sessions.sql`](supabase/reading-sessions.sql) para habilitar y proteger el guardado del Modo vela.
+5. Copia `.env.example` como `.env.local` y rellena:
    - `VITE_SUPABASE_URL`: la URL de tu proyecto.
    - `VITE_SUPABASE_ANON_KEY` o `VITE_SUPABASE_PUBLISHABLE_KEY`: la clave pública del cliente (en *Project Settings → API*). La app acepta cualquiera de las dos.
-5. Reinicia `npm run dev`.
-6. Ejecuta también [`supabase/profile-media.sql`](supabase/profile-media.sql) para añadir los campos de personalización y el bucket público de imágenes con políticas que limitan las subidas a la carpeta de cada usuario.
-7. En *Authentication* puedes desactivar la confirmación por correo mientras desarrollas, y añadir la URL de tu despliegue en la configuración de URLs.
+6. Reinicia `npm run dev`.
+7. Ejecuta también [`supabase/profile-media.sql`](supabase/profile-media.sql) para añadir los campos de personalización y el bucket público de imágenes con políticas que limitan las subidas a la carpeta de cada usuario.
+8. En *Authentication* puedes desactivar la confirmación por correo mientras desarrollas, y añadir la URL de tu despliegue en la configuración de URLs.
 
 > **Nunca** pongas la clave `service_role` en el frontend. La clave `anon` es pública por diseño: la seguridad real la imponen las políticas RLS del esquema.
 
@@ -100,10 +101,11 @@ Mejoras previstas (importar JSON, etiquetas, estadísticas, clubes de lectura…
 La sección `/sociedad` reúne cuatro espacios: el salón para conversar sobre libros, clubes de lectura que puedes buscar por nombre o tema y filtrar por tus círculos, correspondencia privada y encuentros literarios. Para habilitar estas funciones con cuentas reales de Supabase, ejecuta en SQL Editor, en este orden:
 
 1. `supabase/schema.sql`
-2. `supabase/reading-sessions.sql`
-3. `supabase/social.sql`
-4. `supabase/community.sql`
-5. `supabase/profile-media.sql` (foto, portada y personalización del perfil)
+2. `supabase/security-hardening.sql`
+3. `supabase/reading-sessions.sql`
+4. `supabase/social.sql`
+5. `supabase/community.sql`
+6. `supabase/profile-media.sql` (foto, portada y personalización del perfil)
 
 `community.sql` crea clubes y membresías, mensajes directos con lectura restringida a emisor y destinatario, encuentros y asistentes. Los clubes permiten explorar todos los círculos, buscar por nombre o tema y consultar tus membresías. Las políticas RLS deben permanecer activas. No publiques nunca la clave `service_role` en el frontend.
 

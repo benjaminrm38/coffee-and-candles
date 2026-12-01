@@ -71,7 +71,7 @@ create index if not exists entries_public_idx     on public.entries (user_id, cr
 
 -- ---------- Triggers ----------
 create or replace function public.touch_updated_at() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = pg_catalog as $
 begin
   new.updated_at = now();
   return new;
@@ -83,7 +83,7 @@ create trigger entries_touch before update on public.entries
 
 -- Un libro solo puede recibir entradas de su propietario (evita colar entradas en libros ajenos).
 create or replace function public.check_entry_owner() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = pg_catalog as $
 begin
   if not exists (select 1 from public.books b where b.id = new.book_id and b.user_id = new.user_id) then
     raise exception 'El libro no pertenece a este usuario';
@@ -98,7 +98,7 @@ create trigger entries_owner_check before insert or update on public.entries
 -- Al registrarse un usuario se crea su perfil con un nombre de usuario único.
 -- Si por casualidad el nombre ya existe, se reintenta con otro sufijo.
 create or replace function public.handle_new_user() returns trigger
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = pg_catalog as $
 declare
   base_name text;
   candidate text;
@@ -125,6 +125,11 @@ end $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- Trigger functions are invoked by their installed triggers, not by client RPC.
+revoke all on function public.touch_updated_at() from public, anon, authenticated;
+revoke all on function public.check_entry_owner() from public, anon, authenticated;
+revoke all on function public.handle_new_user() from public, anon, authenticated;
 
 -- ---------- Seguridad a nivel de fila (RLS) ----------
 alter table public.profiles enable row level security;
@@ -187,7 +192,7 @@ grant select on public.public_entries to anon, authenticated;
 -- El usuario no puede borrarse a sí mismo desde el cliente, así que lo hace esta función
 -- (security definer) y solo sobre su propio id. El borrado en cascada elimina perfil, libros y entradas.
 create or replace function public.delete_my_account() returns void
-language plpgsql security definer set search_path = public, auth as $$
+language plpgsql security definer set search_path = pg_catalog as $
 begin
   if auth.uid() is null then
     raise exception 'No hay sesión iniciada';

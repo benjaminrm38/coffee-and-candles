@@ -2,7 +2,9 @@
 
 ## 2026-12-01 · Seguridad y confianza
 - Añadida una página pública que documenta acceso, tratamiento de datos, controles de despliegue, pruebas disponibles y vías de contacto con enlaces a sus fuentes.
-- Declarados los límites de las pruebas, las certificaciones no documentadas y los datos de despliegue que faltan.
+- Verificado en el proyecto Supabase conectado el estado de RLS, los privilegios de funciones y la región; la página distingue esta comprobación puntual de una auditoría independiente.
+- Endurecido el `search_path` de las funciones sensibles y retirado el acceso RPC directo a los disparadores, con comprobaciones de privilegios en CI.
+- Documentada la protección de contraseñas filtradas como pendiente: Supabase la reserva para Pro y superiores, y el asesor de la instancia la reporta desactivada.
 - Corregida la guía de seguridad para describir las cabeceras realmente presentes y no afirmar que existe una CSP.
 - El borrado de cuenta retira las imágenes del perfil antes de eliminar los registros y expone el alcance de la operación.
 

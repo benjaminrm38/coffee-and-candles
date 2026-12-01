@@ -29,7 +29,7 @@ export default function SecurityPage() {
           Una guía clara de quién puede ver cada parte del diario, cómo se trata la información y qué evidencia técnica publica el proyecto.
         </p>
         <p className="security-hero__note">
-          La descripción se basa en los archivos del repositorio. No confirma la configuración de una instancia de Supabase o de un despliegue concreto.
+          La revisión de solo lectura del proyecto Supabase conectado, realizada el 1 de diciembre de 2026, comprobó el estado de RLS, los disparadores y sus privilegios. Es una fotografía de ese momento, no una auditoría independiente ni una verificación de todas las solicitudes en producción.
         </p>
       </header>
 
@@ -46,7 +46,7 @@ export default function SecurityPage() {
         <div className="security-section__intro">
           <p className="security-number">01 / ACCESO</p>
           <h2 id="security-access-title">¿Quién puede acceder?</h2>
-          <p>Las políticas RLS del esquema definen el acceso fila a fila. La privacidad depende de que esas migraciones estén aplicadas en el proyecto Supabase usado por el despliegue.</p>
+          <p>En la revisión del 1 de diciembre de 2026, las tablas públicas del diario y The Society tenían RLS habilitado y sus políticas estaban instaladas. La autorización se aplica fila a fila en Postgres; la revisión no sustituye pruebas con cuentas distintas.</p>
         </div>
         <div className="security-section__body">
           <Rule title="Perfil y fotografías">
@@ -84,7 +84,7 @@ export default function SecurityPage() {
             <SourceLink href={source('src/data/supabaseStore.js')}>Flujo de borrado de la aplicación</SourceLink>
           </Rule>
           <div className="security-gap" role="note">
-            <strong>Información no especificada:</strong> la región del proyecto Supabase y los plazos de retención o eliminación de copias de seguridad no están definidos en el repositorio. La guía de despliegue remite las copias a las opciones del plan de Supabase.
+            <strong>Retención de datos:</strong> el proyecto Supabase revisado está en la región <code>eu-west-1</code>. No se verificaron los plazos reales de retención o eliminación de las copias de seguridad del proveedor.
             <SourceLink href={source('docs/DESPLIEGUE.md')}>Guía de despliegue y copias</SourceLink>
           </div>
         </div>
@@ -102,6 +102,11 @@ export default function SecurityPage() {
             <SourceLink href={source('SECURITY.md')}>Política de seguridad del repositorio</SourceLink>
             <SourceLink href={source('supabase/schema.sql')}>Esquema con políticas RLS</SourceLink>
           </Rule>
+          <Rule title="Funciones con privilegios">
+            <p>Los disparadores de actualización, propiedad de entradas y alta de usuarios tienen un <code>search_path</code> fijo y no aceptan llamadas RPC directas de clientes. Se conservan <code>delete_my_account()</code> y <code>record_reading_session()</code> como funciones privilegiadas para acciones de la aplicación; solo las ejecuta una cuenta autenticada y cada función valida la sesión o propiedad correspondiente.</p>
+            <SourceLink href={source('supabase/security-hardening.sql')}>Endurecimiento aplicado</SourceLink>
+            <SourceLink href={source('supabase/reading-sessions.sql')}>Registro seguro de sesiones</SourceLink>
+          </Rule>
           <Rule title="Cabeceras del servidor">
             <p><code>nginx.conf</code> define <code>X-Content-Type-Options</code>, <code>X-Frame-Options</code> y <code>Referrer-Policy</code>. <code>vercel.json</code> solo contiene la regla de rutas de la aplicación. No hay una política CSP definida en esos archivos; la cabecera enviada por un despliegue real no se ha verificado.</p>
             <SourceLink href={source('nginx.conf')}>Cabeceras de Nginx</SourceLink>
@@ -118,12 +123,12 @@ export default function SecurityPage() {
         </div>
         <div className="security-section__body">
           <Rule title="Pruebas del repositorio">
-            <p>El workflow define pruebas de la aplicación, compilación y una integración con Postgres y PostgREST. Esa integración prepara <code>schema.sql</code> y <code>reading-sessions.sql</code>; no prepara las migraciones sociales, de comunidad ni de imágenes.</p>
+            <p>El workflow ejecuta pruebas de la aplicación, compilación e integración con Postgres y PostgREST. Esa integración prepara <code>schema.sql</code>, <code>security-hardening.sql</code> y <code>reading-sessions.sql</code>, y comprueba que las funciones de disparador no sean invocables por clientes. No prepara las migraciones sociales, de comunidad ni de imágenes.</p>
             <SourceLink href={source('.github/workflows/ci.yml')}>Pasos definidos en CI</SourceLink>
             <SourceLink href={source('tests/integration/supabaseStore.pg.test.js')}>Pruebas de integración RLS</SourceLink>
           </Rule>
           <div className="security-gap security-gap--evidence" role="note">
-            <strong>Alcance y límites.</strong> Que existan pruebas automatizadas no equivale a una auditoría independiente ni acredita el estado de producción. En los materiales revisados no se documentan certificaciones ni un informe de auditoría de terceros; por eso esta página no muestra insignias de certificación.
+            <strong>Alcance y límites.</strong> La inspección de Supabase confirmó las políticas y los privilegios consultados el 1 de diciembre de 2026; no prueba cada flujo de la aplicación en producción. Las pruebas automatizadas tampoco equivalen a una auditoría independiente. En los materiales revisados no se documentan certificaciones ni un informe de terceros; por eso esta página no muestra insignias de certificación.
           </div>
         </div>
       </section>
@@ -148,8 +153,9 @@ export default function SecurityPage() {
         <p className="security-number">PARA COMPLETAR ESTA PÁGINA</p>
         <h2 id="security-pending-title">Datos que faltan publicar</h2>
         <ul>
-          <li>Región de Supabase y plazos reales de retención o copias de seguridad del proyecto desplegado.</li>
-          <li>Estado de las migraciones RLS en producción y cabeceras que responde el dominio activo.</li>
+          <li>Plazos reales de retención o eliminación de copias de seguridad del proyecto desplegado.</li>
+          <li>Cabeceras HTTP que responde el dominio activo; se conocen las declaradas en archivos, no se verificó la respuesta del despliegue.</li>
+          <li>La protección contra contraseñas filtradas está desactivada en el proyecto revisado; Supabase la ofrece en Pro y superiores, por lo que queda pendiente habilitarla cuando esté disponible. <a href="https://supabase.com/docs/guides/auth/password-security">Documentación de Supabase</a>.</li>
           <li>Un informe independiente, si se encarga alguno, con su fecha, alcance y proveedor.</li>
           <li>Confirmar que el repositorio tiene habilitado el reporte privado de vulnerabilidades y publicar una dirección de seguridad dedicada, si se añade.</li>
           <li>Un inventario completo de proveedores y sus condiciones; el proyecto menciona Supabase y Open Library, pero no publica un registro integral.</li>
@@ -159,7 +165,7 @@ export default function SecurityPage() {
       </aside>
 
       <p className="security-page__closing">
-        Esta página describe controles escritos en el repositorio. No es una certificación ni una garantía legal o de seguridad de una instancia concreta.
+        Esta página combina controles del repositorio con una revisión puntual de solo lectura del proyecto Supabase conectado. No es una certificación ni una garantía legal o de seguridad futura de una instancia concreta.
       </p>
     </article>
   )
