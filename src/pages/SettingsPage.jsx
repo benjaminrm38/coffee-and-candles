@@ -230,7 +230,7 @@ export default function SettingsPage() {
       <div className="form danger-zone">
         <h2>Borrar mi cuenta</h2>
         <p>
-          Se eliminan tu perfil, tus libros y todas tus entradas, públicas y privadas.{' '}
+          Se eliminan tu perfil, tus libros, todas tus entradas y las fotografías de perfil. Los plazos de eliminación de copias de seguridad dependen del proveedor y no están publicados aquí.{' '}
           No se puede deshacer.
         </p>
         <label className="field">

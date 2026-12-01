@@ -2,7 +2,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const supabaseMocks = vi.hoisted(() => ({
-  getUser: vi.fn(),
   signOut: vi.fn(),
   removeImages: vi.fn(),
   rpc: vi.fn(),
@@ -11,7 +10,7 @@ const supabaseMocks = vi.hoisted(() => ({
 vi.mock('../src/lib/supabase.js', () => ({
   isSupabaseConfigured: true,
   supabase: {
-    auth: { getUser: supabaseMocks.getUser, signOut: supabaseMocks.signOut },
+    auth: { signOut: supabaseMocks.signOut },
     storage: { from: supabaseMocks.storageFrom },
     rpc: supabaseMocks.rpc,
   },
@@ -22,7 +21,6 @@ const { supabaseStore } = await import('../src/data/supabaseStore.js')
 describe('supabaseStore.account.remove', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    supabaseMocks.getUser.mockResolvedValue({ data: { user: { id: 'reader-123' } }, error: null })
     supabaseMocks.removeImages.mockResolvedValue({ error: null })
     supabaseMocks.storageFrom.mockReturnValue({ remove: supabaseMocks.removeImages })
     supabaseMocks.rpc.mockResolvedValue({ error: null })
@@ -30,7 +28,7 @@ describe('supabaseStore.account.remove', () => {
   })
 
   it('retira avatar y portada antes de borrar la cuenta y cerrar sesión', async () => {
-    await supabaseStore.account.remove()
+    await supabaseStore.account.remove('reader-123')
     expect(supabaseMocks.storageFrom).toHaveBeenCalledWith('avatars')
     expect(supabaseMocks.removeImages).toHaveBeenCalledWith([
       'reader-123/avatar.webp',

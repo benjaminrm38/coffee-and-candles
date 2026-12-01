@@ -393,11 +393,8 @@ export const supabaseStore = {
   },
 
   account: {
-    /** Borra las imágenes públicas propias y después la cuenta y sus registros (función SQL delete_my_account). */
-    async remove() {
-      const { data, error: userError } = await supabase.auth.getUser()
-      check(userError)
-      const userId = data?.user?.id
+    /** Borra las imágenes públicas propias y después la cuenta autenticada y sus registros (función SQL delete_my_account). */
+    async remove(userId) {
       if (!userId) throw new Error('No se pudo identificar la cuenta que se va a borrar.')
 
       const { error: imageError } = await supabase.storage
