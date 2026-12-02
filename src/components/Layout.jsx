@@ -4,7 +4,7 @@ import { isSupabaseConfigured } from '../lib/supabase.js'
 import useTheme from '../hooks/useTheme.js'
 
 export default function Layout() {
-  const { user, profile, signOut } = useAuth()
+  const { user, profile, isModerator, signOut } = useAuth()
   const navigate = useNavigate()
   const { theme, next } = useTheme()
 
@@ -33,6 +33,7 @@ export default function Layout() {
                 <NavLink to="/buscar">Añadir libro</NavLink>
                 {profile && <NavLink to={'/u/' + profile.username}>Mi perfil</NavLink>}
                 <NavLink to="/ajustes">Ajustes</NavLink>
+                {isModerator && <NavLink to="/moderacion">Moderación</NavLink>}
                 <button type="button" className="link-button" onClick={handleSignOut}>
                   Salir
                 </button>

@@ -15,6 +15,8 @@ import SearchPage from './pages/SearchPage.jsx'
 import SecurityPage from './pages/SecurityPage.jsx'
 import SocietyPage from './pages/SocietyPage.jsx'
 import SettingsPage from './pages/SettingsPage.jsx'
+import ModerationPage from './pages/ModerationPage.jsx'
+import RequireModerator from './components/RequireModerator.jsx'
 
 function Home() {
   const { user, loading } = useAuth()
@@ -26,7 +28,7 @@ function SetupRequired() {
   return (
     <section className="page page--narrow">
       <h1>Conecta tu proyecto de Supabase</h1>
-      <p>Para usar Coffee &amp; Candles, configura <code>VITE_SUPABASE_URL</code> y <code>VITE_SUPABASE_ANON_KEY</code> en <code>.env.local</code> y reinicia la aplicación.</p>
+      <p>Para usar Coffee &amp; Candles, configura <code>VITE_SUPABASE_URL</code> y <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> en <code>.env.local</code> y reinicia la aplicación.</p>
       <p>Si aún no has preparado la base de datos, sigue la guía de despliegue y ejecuta las migraciones SQL del directorio <code>supabase/</code>.</p>
       <p><Link to="/seguridad">Consulta la página de seguridad y confianza</Link>.</p>
     </section>
@@ -53,6 +55,9 @@ export default function App() {
               <Route path="buscar" element={<SearchPage />} />
               <Route path="libro/:bookId" element={<BookPage />} />
               <Route path="ajustes" element={<SettingsPage />} />
+              <Route element={<RequireModerator />}>
+                <Route path="moderacion" element={<ModerationPage />} />
+              </Route>
             </Route>
             <Route path="*" element={<NotFoundPage />} />
           </>
