@@ -3,6 +3,7 @@ import { store } from '../data/index.js'
 import { isSupabaseConfigured } from '../lib/supabase.js'
 
 const AuthContext = createContext(null)
+const MODERATOR_EMAILS = ['benjaminrm38@gmail.com']
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
@@ -51,7 +52,7 @@ export function AuthProvider({ children }) {
   const updatePassword = useCallback((password) => store.auth.updatePassword(password), [])
 
   const value = useMemo(
-    () => ({ session, user: session?.user ?? null, profile, setProfile, loading, signIn, signUp, signOut, requestPasswordReset, updatePassword }),
+    () => ({ session, user: session?.user ?? null, profile, setProfile, loading, isModerator: MODERATOR_EMAILS.includes(String(session?.user?.email ?? '').trim().toLowerCase()), signIn, signUp, signOut, requestPasswordReset, updatePassword }),
     [session, profile, loading, signIn, signUp, signOut, requestPasswordReset, updatePassword],
   )
 

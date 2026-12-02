@@ -104,10 +104,13 @@ La sección `/sociedad` reúne cuatro espacios: el salón para conversar sobre l
 2. `supabase/security-hardening.sql`
 3. `supabase/reading-sessions.sql`
 4. `supabase/social.sql`
-5. `supabase/community.sql`
-6. `supabase/profile-media.sql` (foto, portada y personalización del perfil)
+5. `supabase/moderation.sql` (permisos para la cuenta moderadora)
+6. `supabase/community.sql`
+7. `supabase/profile-media.sql` (foto, portada y personalización del perfil)
 
 `community.sql` crea clubes y membresías, mensajes directos con lectura restringida a emisor y destinatario, encuentros y asistentes. Los clubes permiten explorar todos los círculos, buscar por nombre o tema y consultar tus membresías. Las políticas RLS deben permanecer activas. No publiques nunca la clave `service_role` en el frontend.
+
+La ruta `/moderacion` solo aparece para `benjaminrm38@gmail.com` y permite retirar publicaciones y comentarios. En Supabase, `moderation.sql` añade las mismas restricciones mediante RLS.
 
 La aplicación requiere Supabase para autenticación, persistencia y funciones comunitarias. Sin credenciales muestra instrucciones de configuración.
 

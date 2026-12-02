@@ -341,6 +341,14 @@ export const supabaseStore = {
       const { error } = await supabase.from('social_comments').insert({ post_id: postId, user_id: userId, body: text })
       check(error)
     },
+    async removePost(postId) {
+      const { error } = await supabase.from('social_posts').delete().eq('id', postId)
+      check(error)
+    },
+    async removeComment(commentId) {
+      const { error } = await supabase.from('social_comments').delete().eq('id', commentId)
+      check(error)
+    },
     async toggleFollow(userId, targetId, following) {
       const result = following
         ? await supabase.from('social_follows').delete().eq('follower_id', userId).eq('following_id', targetId)

@@ -1335,3 +1335,20 @@ input:focus, textarea:focus, select:focus { border-color: #a56c43; box-shadow: 0
 .community-card > .button:disabled { cursor: wait; opacity: .68; }
 .society-tabs button:focus-visible, .community-filters button:focus-visible { outline: 3px solid var(--subrayador); outline-offset: 2px; }
 @media (max-width: 680px) { .community-discovery { grid-template-columns: 1fr; } .community-filters { display: grid; grid-template-columns: 1fr 1fr; } .community-filters button { justify-content: space-between; } }
+.moderation-page { max-width: 58rem; margin-inline: auto; }
+.moderation-summary { display: flex; align-items: baseline; gap: .55rem; margin: 1.5rem 0; color: var(--grafito); font: .85rem var(--font-ui); }
+.moderation-summary strong { color: var(--tinta); font-size: 1.5rem; }
+.moderation-list { display: grid; gap: 1rem; }
+.moderation-item { padding: 1.2rem; border: 1px solid var(--linea); border-radius: 14px; background: var(--superficie); box-shadow: var(--shadow-soft); }
+.moderation-item header { display: flex; justify-content: space-between; gap: 1rem; }
+.moderation-item header strong, .moderation-comment strong { display: block; font-family: var(--font-ui); }
+.moderation-item small, .moderation-comment small { display: block; color: var(--grafito); font: .72rem var(--font-ui); }
+.moderation-item__body { margin: 1rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.moderation-comments { margin-top: 1.1rem; padding-top: 1rem; border-top: 1px solid var(--linea); }
+.moderation-comments h2 { font-size: 1.05rem; }
+.moderation-comment { padding: .75rem 0; border-top: 1px solid var(--linea); }
+.moderation-comment blockquote { margin: .5rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.moderation-delete { color: #a13e43; }
+.moderation-confirm { position: sticky; top: .75rem; z-index: 2; display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; padding: 1rem; border: 1px solid #bc796e; border-radius: 12px; background: var(--superficie); box-shadow: 0 8px 26px #241b2020; }
+.moderation-confirm p { flex: 1 1 100%; margin: 0 0 .25rem; }
+:root[data-theme='dark'] .moderation-delete { color: #e4a0a1; }
