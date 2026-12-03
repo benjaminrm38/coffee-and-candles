@@ -30,7 +30,10 @@ as $$
 $$;
 
 -- Cuenta moderadora inicial
-insert into public.moderators(user_id) values ('e52b2de8-d6ac-45e5-b219-3294f9e7c14d') on conflict do nothing;
+-- Solo si la cuenta existe (en CI la base de prueba no tiene este usuario).
+insert into public.moderators(user_id)
+  select id from auth.users where id = 'e52b2de8-d6ac-45e5-b219-3294f9e7c14d'
+  on conflict do nothing;
 
 -- 4. Solo un moderador puede cambiar el estado de moderación de un perfil
 create or replace function public.protect_profile_moderation_fields()
@@ -156,6 +159,13 @@ drop policy if exists "suspendidos no comentan" on public.social_comments;
 create policy "suspendidos no comentan" on public.social_comments
   as restrictive for insert to authenticated with check (not public.is_suspended());
 
-drop policy if exists "suspendidos no escriben mensajes" on public.direct_messages;
-create policy "suspendidos no escriben mensajes" on public.direct_messages
-  as restrictive for insert to authenticated with check (not public.is_suspended());
+-- direct_messages vive en community.sql; solo se aplica si esa tabla existe.
+do $$
+begin
+  if to_regclass('public.direct_messages') is not null then
+    drop policy if exists "suspendidos no escriben mensajes" on public.direct_messages;
+    create policy "suspendidos no escriben mensajes" on public.direct_messages
+      as restrictive for insert to authenticated with check (not public.is_suspended());
+  end if;
+end
+$$;
