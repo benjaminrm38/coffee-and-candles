@@ -25,7 +25,7 @@ export default function DiscoverPage() {
     request.current = controller
     setLoading(true)
     setError('')
-    searchBooks(`subject:${genre.subject}`, { signal: controller.signal, limit: 12 })
+    searchBooks(`subject:${genre.subject}`, { signal: controller.signal, limit: 12, language: null })
       .then(setBooks)
       .catch((reason) => {
         if (reason.name !== 'AbortError') setError(reason.message || 'No se pudieron cargar las recomendaciones.')
