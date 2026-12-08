@@ -41,6 +41,7 @@ export default function Layout() {
             ) : (
               isSupabaseConfigured && <NavLink to="/entrar">Entrar</NavLink>
             )}
+            <NavLink to="/comunidad">Comunidad</NavLink>
             <NavLink to="/seguridad">Seguridad y confianza</NavLink>
           </nav>
         </div>

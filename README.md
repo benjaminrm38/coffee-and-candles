@@ -1,119 +1,259 @@
 # Coffee & Candles
 
-**Diario de lectura y comunidad literaria.** Guarda notas, citas y reseñas, descubre círculos de lectura y conversa con lectores. Tu diario sigue siendo privado por defecto; tú decides qué compartir.
+**Diario de lectura y comunidad literaria.** Guarda notas, citas y reseñas, descubre libros, conversa con otros lectores y únete a nuestro Discord. Tu diario es privado por defecto: tú decides qué compartir.
+
+🌐 **Web:** https://coffee-and-candles.vercel.app
+💬 **Comunidad:** https://coffee-and-candles.vercel.app/comunidad
 
 ![Portada de Coffee & Candles](docs/img/landing.png)
 
+---
+
+## Índice
+
+1. [Qué hace](#qué-hace)
+2. [Mapa de la web](#mapa-de-la-web)
+3. [Stack](#stack)
+4. [Puesta en marcha en local](#puesta-en-marcha-en-local)
+5. [Variables de entorno](#variables-de-entorno)
+6. [Base de datos (Supabase)](#base-de-datos-supabase)
+7. [Autenticación y protección contra bots](#autenticación-y-protección-contra-bots)
+8. [Correo: SMTP con Brevo](#correo-smtp-con-brevo)
+9. [Moderación](#moderación)
+10. [Comunidad en Discord](#comunidad-en-discord)
+11. [Despliegue en Vercel](#despliegue-en-vercel)
+12. [Pruebas y CI](#pruebas-y-ci)
+13. [Estructura del proyecto](#estructura-del-proyecto)
+14. [Seguridad](#seguridad)
+
+---
+
 ## Qué hace
 
-- **Biblioteca personal** con estados (quiero leer, leyendo, leído), valoración de 1 a 5, progreso de lectura, fechas automáticas y sesiones temporizadas con el Modo vela.
+- **Biblioteca personal** con estados (quiero leer, leyendo, leído), valoración de 1 a 5, progreso de lectura, fechas automáticas y sesiones temporizadas con el **Modo vela**.
 - **Meta anual** de libros leídos, con contador.
 - **Cuatro tipos de entrada** por libro: nota, cita (con página), reseña y diario de lectura. Se pueden editar.
 - **Privado por defecto.** Cada entrada nace en «Solo yo» y se publica con un clic.
-- **Perfil público personalizable** en `/u/tu_usuario`, con foto de perfil, portada, biografía, cita favorita, color de identidad y tus entradas públicas agrupadas por libro.
-- **Búsqueda de libros** con portadas gracias a [Open Library](https://openlibrary.org/developers/api) (sin clave de API).
+- **Perfil público** en `/u/tu_usuario`, con foto, portada, biografía, cita favorita, color de identidad y entradas públicas agrupadas por libro.
+- **The Society** (`/sociedad`): un espacio comunitario con publicaciones, comentarios y encuentros.
+- **Descubrir** (`/descubrir`): explora más de 40 géneros de Open Library y guarda títulos en «Quiero leer».
+- **Búsqueda de libros** (`/buscar`) con portadas, gracias a [Open Library](https://openlibrary.org/developers/api). No necesita clave de API.
+- **Hábitos de lectura:** libros terminados por mes, racha de días, páginas registradas y valoración media.
 - **Exportación** de todo tu diario en Markdown o JSON, y **borrado de cuenta** con todos sus datos.
-- **Modo oscuro** automático o a elección, y accesible (0 problemas con axe-core).
-- **Página pública de seguridad y confianza** (`/seguridad`) con alcance de las políticas de acceso, uso de datos, controles de despliegue, pruebas disponibles y vías de reporte.
+- **Moderación** (`/moderacion`) para el equipo: revisar contenido, suspender cuentas y consultar un registro de acciones.
+- **Comunidad en Discord** (`/comunidad`): página pública con la invitación al servidor.
+- **Modo oscuro** automático o a elección, y pensado para ser accesible.
+- **Seguridad y confianza** (`/seguridad`): explicación pública de cómo protegemos los datos.
 
-| Biblioteca | Libro (móvil) |
-| --- | --- |
-| ![Biblioteca](docs/img/biblioteca.png) | ![Libro en móvil](docs/img/libro-movil.png) |
+## Mapa de la web
 
-## Empezar
+| Ruta | Acceso | Qué es |
+| --- | --- | --- |
+| `/` | Público | Portada. Si ya has entrado, te lleva a tu biblioteca |
+| `/entrar` | Público | Crear cuenta, entrar y recuperar contraseña (con verificación anti-bots) |
+| `/restablecer` | Público | Cambiar la contraseña desde el enlace del correo |
+| `/comunidad` | Público | Bienvenida y acceso al Discord |
+| `/seguridad` | Público | Seguridad y confianza |
+| `/u/:username` | Público | Perfil público de un lector |
+| `/biblioteca` | Con sesión | Tu biblioteca y tu meta anual |
+| `/descubrir` | Con sesión | Explorar libros por género |
+| `/sociedad` | Con sesión | The Society |
+| `/buscar` | Con sesión | Añadir un libro |
+| `/libro/:bookId` | Con sesión | Entradas, progreso y sesiones de un libro |
+| `/ajustes` | Con sesión | Perfil, privacidad, exportación y borrado de cuenta |
+| `/moderacion` | Solo moderadores | Panel de moderación |
+
+En el menú superior verás "Comunidad" y "Seguridad y confianza". El pie de página también enlaza a ambas.
+
+## Stack
+
+- **Frontend:** React 18, Vite 7, React Router
+- **Datos y autenticación:** Supabase (Postgres, Auth, Storage, RLS)
+- **Protección anti-bots:** Cloudflare Turnstile
+- **Correo transaccional:** Brevo (SMTP)
+- **Libros:** Open Library
+- **Hosting:** Vercel
+- **Pruebas:** Vitest, Testing Library, Postgres + PostgREST para la integración con RLS
+
+## Puesta en marcha en local
 
 ```bash
 npm install
+cp .env.example .env.local   # rellena las variables (ver más abajo)
 npm run dev
 ```
 
-Configura primero las variables de Supabase. Sin ellas, la app muestra instrucciones y no guarda datos localmente.
+Sin variables de Supabase, la app muestra una pantalla de configuración y no guarda datos.
 
-## Conectar una base de datos real (Supabase)
+## Variables de entorno
 
-1. Crea un proyecto gratuito en [supabase.com](https://supabase.com).
-2. En el **SQL Editor**, pega y ejecuta [`supabase/schema.sql`](supabase/schema.sql) para crear las tablas principales, las reglas de seguridad (RLS) y la vista pública.
-3. Ejecuta [`supabase/security-hardening.sql`](supabase/security-hardening.sql) después del esquema. Es idempotente y también debe aplicarse a proyectos existentes para fijar el `search_path` de los disparadores y retirar su acceso RPC directo.
-4. Ejecuta [`supabase/reading-sessions.sql`](supabase/reading-sessions.sql) para habilitar y proteger el guardado del Modo vela.
-5. Copia `.env.example` como `.env.local` y rellena:
-   - `VITE_SUPABASE_URL`: la URL de tu proyecto.
-   - `VITE_SUPABASE_ANON_KEY` o `VITE_SUPABASE_PUBLISHABLE_KEY`: la clave pública del cliente (en *Project Settings → API*). La app acepta cualquiera de las dos.
-6. Reinicia `npm run dev`.
-7. Ejecuta también [`supabase/profile-media.sql`](supabase/profile-media.sql) para añadir los campos de personalización y el bucket público de imágenes con políticas que limitan las subidas a la carpeta de cada usuario.
-8. En *Authentication* puedes desactivar la confirmación por correo mientras desarrollas, y añadir la URL de tu despliegue en la configuración de URLs.
+Se definen en `.env.local` (local) y en **Vercel → Settings → Environment Variables** (producción y preview).
 
-> **Nunca** pongas la clave `service_role` en el frontend. La clave `anon` es pública por diseño: la seguridad real la imponen las políticas RLS del esquema.
+| Variable | Obligatoria | Descripción |
+| --- | --- | --- |
+| `VITE_SUPABASE_URL` | Sí | URL de tu proyecto de Supabase |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` o `VITE_SUPABASE_ANON_KEY` | Sí (una de las dos) | Clave pública del cliente. **Nunca** pongas la `service_role` |
+| `VITE_TURNSTILE_SITE_KEY` | Recomendada | Site key pública de Cloudflare Turnstile. Sin ella no se muestra el captcha |
 
-## Scripts
+Las variables que empiezan por `VITE_` se incluyen en el código del navegador. Son públicas por diseño: la seguridad real la imponen las políticas RLS de la base de datos.
 
-| Comando | Qué hace |
-| --- | --- |
-| `npm run dev` | Servidor de desarrollo |
-| `npm run build` | Compilación de producción en `dist/` |
-| `npm run preview` | Sirve la compilación para probarla |
-| `npm test` | Ejecuta las 32 pruebas (utilidades, almacén local y flujo completo de la interfaz) |
-| `npm run test:db` | Prueba de integración contra Postgres con RLS (ver `scripts/db-test/README.md`) |
+**Importante:** en Vite, las variables se incluyen en el build. Si cambias una en Vercel, tienes que volver a desplegar.
 
-## Descubrir y hábitos de lectura
+## Base de datos (Supabase)
 
-- **Descubrir** explora más de 40 géneros y subgéneros de Open Library, organizados en familias literarias como romance, fantasía, misterio, thriller, ciencia ficción, gótico, terror, aventura y narrativa. Puedes guardar títulos en «Quiero leer» sin salir de la experiencia.
-- **Hábitos** muestra libros terminados por mes, la racha de días con entradas de diario o sesiones de lectura, páginas registradas y valoración media. Las sesiones añaden minutos y páginas avanzadas al libro.
+### Proyecto nuevo
 
-Descubrir y la búsqueda utilizan Open Library y requieren conexión a internet.
+Ejecuta los archivos de `supabase/` en el **SQL Editor**, en este orden:
 
-## Estructura
+1. `schema.sql`: tablas principales, RLS, vista pública, triggers y borrado de cuenta.
+2. `security-hardening.sql`: endurecimiento de funciones y permisos. Es idempotente.
+3. `reading-sessions.sql`: sesiones de lectura del Modo vela.
+4. `social.sql`: publicaciones y comentarios de The Society.
+5. `community.sql`: mensajes directos y funciones de comunidad.
+6. `profile-media.sql`: campos de personalización del perfil y bucket de imágenes.
+7. `moderation.sql`: moderadores, registro de acciones y suspensiones.
+8. `hardening-triggers.sql`: `search_path` fijo en triggers y permisos RPC retirados.
+
+La prueba automática de CI (`.github/workflows/ci.yml`) aplica un subconjunto de estos archivos en ese mismo orden. Si añades una migración nueva, revisa también el workflow.
+
+### Proyecto existente
+
+Los archivos ya aplicados son idempotentes en la mayoría de los casos, pero **no vuelvas a ejecutar** los marcados como «YA APLICADO» en su cabecera sin revisarlos antes.
+
+### Configuración en el panel de Supabase
+
+- **Authentication → Providers → Email:** activa **Confirm email** (en producción debe estar activo).
+- **Authentication → URL Configuration:** añade `https://coffee-and-candles.vercel.app` como Site URL y como Redirect URL (incluye `/restablecer`).
+- **Authentication → Attack protection:** activa CAPTCHA con Turnstile (ver siguiente sección).
+- **Authentication → Emails → SMTP Settings:** configura Brevo (ver sección de correo).
+- **Authentication → Providers → Email:** activa **Leaked password protection** cuando sea posible.
+
+## Autenticación y protección contra bots
+
+- Registro e inicio de sesión con **correo y contraseña**. La contraseña debe tener al menos 8 caracteres.
+- Al registrarte, recibes un correo de confirmación. Hasta que lo confirmes, no puedes entrar.
+- La recuperación de contraseña envía un enlace que lleva a `/restablecer`.
+- Los tres formularios (registro, login y recuperación) muestran un **widget de Turnstile**. Cada token sirve una sola vez, así que el widget se reinicia tras cada envío.
+
+### Configurar Turnstile
+
+1. En el panel de Cloudflare, ve a **Turnstile** y crea un widget.
+2. En **Hostnames**, añade exactamente `coffee-and-candles.vercel.app` y `localhost`, sin `https://` ni barra final.
+3. Copia la **Site key** y guárdala como `VITE_TURNSTILE_SITE_KEY` en Vercel (producción y preview). Vuelve a desplegar después.
+4. Copia la **Secret key** y pégala solo en Supabase: **Authentication → Attack protection → CAPTCHA → Turnstile**.
+
+**Orden seguro:** primero despliega el código con la Site key y después activa el CAPTCHA en Supabase. Si lo activas antes, el registro y el login de la versión anterior dejarán de funcionar.
+
+Error `110200` en el widget: el dominio no está en la lista de hostnames del widget.
+
+## Correo: SMTP con Brevo
+
+El correo por defecto de Supabase solo envía a los miembros del equipo del proyecto, así que **para usuarios reales es obligatorio un SMTP propio**. Usamos Brevo en su plan gratuito, que no necesita dominio propio.
+
+1. Crea una cuenta en Brevo y **verifica tu correo como remitente** (Senders).
+2. Crea una **clave SMTP** en *SMTP & API*. Brevo la muestra una sola vez.
+3. En Supabase, **Authentication → Emails → SMTP Settings**, activa el SMTP personalizado:
+   - Host: `smtp-relay.brevo.com`
+   - Puerto: `587`
+   - Usuario: el login SMTP que muestra Brevo
+   - Contraseña: la clave SMTP
+   - Sender email: el correo verificado en Brevo
+   - Sender name: `Coffee & Candles`
+4. Prueba registrándote con un correo que no sea de tu equipo.
+
+Si cambias el remitente en el futuro, verifica el nuevo en Brevo antes de guardarlo en Supabase.
+
+## Moderación
+
+El panel `/moderacion` solo aparece para cuentas que estén en la tabla `moderators`. La comprobación se hace en la base de datos (`is_moderator()`), no en el navegador.
+
+**Pestañas:**
+- **Resumen:** contadores de usuarios, suspendidos, publicaciones y comentarios.
+- **Contenido:** publicaciones y comentarios de The Society, con borrado. Cada borrado pide un motivo.
+- **Usuarios:** búsqueda y suspensión o reactivación de cuentas. Cada suspensión pide un motivo.
+- **Registro:** historial de acciones de moderación, con motivo y fecha.
+
+**Reglas:**
+- Todo borrado y toda suspensión pasan por funciones que registran la acción. No hay borrado directo para moderadores.
+- Un moderador no puede suspenderse a sí mismo ni a otro moderador.
+- Un usuario suspendido no puede publicar, comentar ni enviar mensajes.
+- Un usuario no puede quitarse su propia suspensión: lo bloquea un trigger.
+
+**Añadir un moderador:** en el SQL Editor, con el `id` de la cuenta (lo ves en *Authentication → Users*):
+
+```sql
+insert into public.moderators (user_id) values ('UUID-DEL-USUARIO') on conflict do nothing;
+```
+
+**Quitar un moderador:** borra su fila de `public.moderators`.
+
+## Comunidad en Discord
+
+La página `/comunidad` muestra la bienvenida y un botón para entrar al servidor. El enlace de invitación está en `src/pages/CommunityPage.jsx`, en la constante `DISCORD_INVITE_URL`.
+
+Si cambias la invitación, comprueba antes que sigue activa y que apunta al servidor correcto. Las invitaciones de Discord pueden caducar o revocarse.
+
+## Despliegue en Vercel
+
+- **Producción:** cada commit en `main` se despliega automáticamente.
+- **Previews:** cada PR tiene una URL de vista previa.
+- `vercel.json` reescribe todas las rutas a `index.html`, así que las URLs directas (por ejemplo `/comunidad`) funcionan.
+- **Dominio principal:** `coffee-and-candles.vercel.app` debe apuntar al último despliegue de producción. Si después de un merge sigue sirviendo una versión antigua, reasigna el alias en Vercel al despliegue más reciente.
+- **Variables de entorno:** cámbialas en Vercel y vuelve a desplegar.
+
+### Flujo recomendado
+
+1. Crea una rama desde `main`.
+2. Haz los cambios y abre un PR.
+3. Espera a que pasen los tests y el build de CI.
+4. Revisa la vista previa de Vercel.
+5. Fusiona el PR a `main`.
+6. Comprueba `https://coffee-and-candles.vercel.app` y las rutas que hayas tocado.
+
+## Pruebas y CI
+
+```bash
+npm run build      # compilación de producción en dist/
+npm test           # tests de utilidades, almacén, flujos de interfaz (44 pruebas)
+npm run test:db    # integración con Postgres y RLS (ver scripts/db-test/README.md)
+```
+
+El workflow `.github/workflows/ci.yml` ejecuta build, tests y la integración con Postgres en cada push y PR.
+
+## Estructura del proyecto
 
 ```
 src/
-  data/         Capa de datos Supabase (Auth, RLS y persistencia)
-  lib/          Open Library, exportación, calendario, sesiones y racha de lectura
-  context/      Sesión y perfil (AuthContext)
-  components/   Layout, EntryCard, EntryComposer, BookCover, RatingStars…
-  pages/        Una pantalla por ruta
-  styles/       Un único CSS con tokens (colores, tipografía)
-supabase/       schema.sql (tablas, RLS, vista pública, triggers, borrado de cuenta)
-scripts/        Entorno para probar el esquema y el acceso a datos con Postgres real
-docs/           Arquitectura, hoja de ruta, despliegue, diseño y servicio en Fiverr
-tests/          Vitest + Testing Library
+  App.jsx             Rutas
+  main.jsx            Punto de entrada
+  components/         Layout, RequireAuth, RequireModerator, EntryCard, BookCover…
+  context/            AuthContext (sesión, perfil y estado de moderador)
+  data/               Capa de datos: supabaseStore.js y moderationStore.js
+  hooks/              usePageTitle, useTheme…
+  lib/                Open Library, exportación, calendario, sesiones, racha
+  pages/              Una pantalla por ruta (ver el mapa de la web)
+  styles/             CSS con tokens de color y tipografía
+supabase/             Esquema, migraciones y endurecimiento de la base de datos
+scripts/db-test/      Entorno para probar el esquema con Postgres
+public/               Iconos, manifiesto web y robots.txt
+tests/                Vitest + Testing Library
+docs/                 Arquitectura, diseño y despliegue
 ```
 
 Más detalle en [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
 
-## Despliegue
+## Seguridad
 
-- **Vercel o Netlify**: importa el repositorio, añade las dos variables `VITE_*` y despliega. Los archivos `vercel.json` y `public/_redirects` ya resuelven las rutas de la app.
-- **Docker / tu propio servidor**: `docker compose up -d --build` y abre `http://localhost:8080`.
+- **RLS en todas las tablas** con datos de usuario. La clave pública sola no permite leer ni escribir datos ajenos.
+- **Funciones `SECURITY DEFINER`** con `search_path` fijo y permisos explícitos. Las funciones de moderación comprueban `is_moderator()` antes de actuar.
+- **Sin borrado directo** de contenido ajeno: todo pasa por funciones que registran la acción.
+- **Protección anti-bots** en registro, login y recuperación (Turnstile).
+- **Confirmación de correo** obligatoria.
 
-Guía completa en [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md).
+Pendiente: activar la protección contra contraseñas filtradas en Supabase.
 
-## Hoja de ruta
+Para reportar una vulnerabilidad, consulta [`SECURITY.md`](SECURITY.md).
 
-Mejoras previstas (importar JSON, etiquetas, estadísticas, clubes de lectura…) en [`docs/ROADMAP.md`](docs/ROADMAP.md); lo ya hecho, en [`CHANGELOG.md`](CHANGELOG.md). Las contribuciones son bienvenidas.
+## Licencia
 
-## Créditos y licencia
-
-- Datos de libros y portadas: [Open Library](https://openlibrary.org).
-- Tipografías: Literata y Schibsted Grotesk (Google Fonts, licencia OFL).
-- Licencia [MIT](LICENSE).
-
-## The Society: comunidad de lectura
-
-La sección `/sociedad` reúne cuatro espacios: el salón para conversar sobre libros, clubes de lectura que puedes buscar por nombre o tema y filtrar por tus círculos, correspondencia privada y encuentros literarios. Para habilitar estas funciones con cuentas reales de Supabase, ejecuta en SQL Editor, en este orden:
-
-1. `supabase/schema.sql`
-2. `supabase/security-hardening.sql`
-3. `supabase/reading-sessions.sql`
-4. `supabase/social.sql`
-5. `supabase/moderation.sql` (permisos para la cuenta moderadora)
-6. `supabase/community.sql`
-7. `supabase/profile-media.sql` (foto, portada y personalización del perfil)
-
-`community.sql` crea clubes y membresías, mensajes directos con lectura restringida a emisor y destinatario, encuentros y asistentes. Los clubes permiten explorar todos los círculos, buscar por nombre o tema y consultar tus membresías. Las políticas RLS deben permanecer activas. No publiques nunca la clave `service_role` en el frontend.
-
-La ruta `/moderacion` solo aparece para `benjaminrm38@gmail.com` y permite retirar publicaciones y comentarios. En Supabase, `moderation.sql` añade las mismas restricciones mediante RLS.
-
-La aplicación requiere Supabase para autenticación, persistencia y funciones comunitarias. Sin credenciales muestra instrucciones de configuración.
-
-## Dirección visual
-
-Coffee & Candles utiliza un lenguaje editorial inspirado en una librería-cafetería: papel marfil, tinta espresso, acentos de latón y luz de vela. La interfaz prioriza la lectura y la exploración, con una jerarquía tipográfica serif para el contenido literario y sans serif para navegación y controles. Biblioteca, fichas, perfiles y comunidad comparten componentes visuales, estados accesibles y adaptación móvil.
+Ver [`LICENSE`](LICENSE).
