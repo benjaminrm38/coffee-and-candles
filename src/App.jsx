@@ -13,6 +13,7 @@ import ProfilePage from './pages/ProfilePage.jsx'
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx'
 import SearchPage from './pages/SearchPage.jsx'
 import SecurityPage from './pages/SecurityPage.jsx'
+import CommunityPage from './pages/CommunityPage.jsx'
 import SocietyPage from './pages/SocietyPage.jsx'
 import SettingsPage from './pages/SettingsPage.jsx'
 import ModerationPage from './pages/ModerationPage.jsx'
@@ -40,6 +41,7 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route path="seguridad" element={<SecurityPage />} />
+        <Route path="comunidad" element={<CommunityPage />} />
         {!isSupabaseConfigured ? (
           <Route path="*" element={<SetupRequired />} />
         ) : (
