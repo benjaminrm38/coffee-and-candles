@@ -51,6 +51,7 @@ export default function Layout() {
       <footer className="footer">
         <p>Coffee & Candles · un refugio para lectores. Libros de Open Library.</p>
         <p><Link to="/seguridad">Seguridad y confianza</Link></p>
+        <p><Link to="/comunidad">Comunidad en Discord</Link></p>
         <p>
           <button type="button" className="link-button" onClick={next} aria-label={'Tema: ' + theme + '. Pulsa para cambiarlo'}>
             Tema: {theme}
