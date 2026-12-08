@@ -45,10 +45,10 @@ export function AuthProvider({ children }) {
     }
   }, [userId])
 
-  const signIn = useCallback((email, password) => store.auth.signIn(email, password), [])
-  const signUp = useCallback((email, password) => store.auth.signUp(email, password), [])
+  const signIn = useCallback((email, password, captchaToken) => store.auth.signIn(email, password, captchaToken), [])
+  const signUp = useCallback((email, password, captchaToken) => store.auth.signUp(email, password, captchaToken), [])
   const signOut = useCallback(() => store.auth.signOut(), [])
-  const requestPasswordReset = useCallback((email) => store.auth.requestPasswordReset(email), [])
+  const requestPasswordReset = useCallback((email, captchaToken) => store.auth.requestPasswordReset(email, captchaToken), [])
   const updatePassword = useCallback((password) => store.auth.updatePassword(password), [])
 
   const value = useMemo(

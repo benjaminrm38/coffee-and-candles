@@ -86,21 +86,21 @@ export const supabaseStore = {
       const { data } = supabase.auth.onAuthStateChange((_event, session) => cb(toSession(session)))
       return () => data.subscription.unsubscribe()
     },
-    async signUp(email, password) {
-      const { data, error } = await supabase.auth.signUp({ email, password })
+    async signUp(email, password, captchaToken) {
+      const { data, error } = await supabase.auth.signUp({ email, password, options: { captchaToken } })
       check(error)
       return { needsConfirmation: !data.session }
     },
-    async signIn(email, password) {
-      const { error } = await supabase.auth.signInWithPassword({ email, password })
+    async signIn(email, password, captchaToken) {
+      const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } })
       check(error)
     },
     async signOut() {
       const { error } = await supabase.auth.signOut()
       check(error)
     },
-    async requestPasswordReset(email) {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/restablecer` })
+    async requestPasswordReset(email, captchaToken) {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/restablecer`, captchaToken })
       check(error)
     },
     async updatePassword(password) {
